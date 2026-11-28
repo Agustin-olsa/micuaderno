@@ -18,8 +18,9 @@ header{position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:5;di
 .wg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 .w{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 4px 0 var(--line),0 6px 14px var(--sh);display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line);font:inherit;color:var(--text);text-align:left;cursor:pointer;transition:transform .1s ease,box-shadow .1s ease}
 .w:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line),0 2px 6px var(--sh)}
-.w.big{grid-column:1/3;flex-direction:row;align-items:center;gap:14px}
-.w small{color:var(--muted);font-size:13px;font-weight:600}.w b{font-size:26px;font-weight:800}
+.w.big{grid-column:1/3;flex-direction:row;align-items:center;gap:14px;background:linear-gradient(155deg,color-mix(in srgb,var(--m) 86%,#fff),var(--m) 55%,color-mix(in srgb,var(--m) 68%,#000));color:#fff;border-color:color-mix(in srgb,var(--m) 65%,#000);box-shadow:0 5px 0 color-mix(in srgb,var(--m) 50%,#000),0 8px 16px var(--sh)}
+.w.big:active{box-shadow:0 1px 0 color-mix(in srgb,var(--m) 50%,#000),0 2px 6px var(--sh)}
+.w small{color:var(--muted);font-size:13px;font-weight:600}.w.big small{color:rgba(255,255,255,.94);font-weight:700}.w b{font-size:26px;font-weight:800}
 h2{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--a,var(--text));background:color-mix(in srgb,var(--a,var(--m)) 14%,var(--card));border:1.5px solid color-mix(in srgb,var(--a,var(--m)) 32%,var(--line));border-radius:999px;padding:6px 14px;margin:20px 2px 12px;box-shadow:0 2px 8px var(--sh)}@keyframes popIn{0%{opacity:0;transform:translateY(8px) scale(.985)}100%{opacity:1;transform:none}}#main.pop{animation:popIn .24s cubic-bezier(.22,1,.36,1)}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
 .app{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;position:relative;padding:0}
@@ -494,11 +495,11 @@ function petStageInfo(p){
 function petWidget(){
  const p=getPet();
  if(!p){
-  return`<button class="w big" onclick="go('pet')" style="border-color:color-mix(in srgb,var(--i) 45%,var(--line))"><span style="font-size:40px">🐾</span><div><small>Mi Mascota Virtual</small><br><b>¡Adopta tu mascota!</b><br><small>Cuídala y hazla crecer con tus puntos ⭐</small></div></button>`;
+  return`<button class="w big" onclick="go('pet')"><span style="font-size:40px">🐾</span><div><small>Mi Mascota Virtual</small><br><b>¡Adopta tu mascota!</b><br><small>Cuídala y hazla crecer con tus puntos ⭐</small></div></button>`;
  }
  const inf=petStageInfo(p);
  const mood=p.sleep?'Durmiendo 💤':p.hunger<35?'Tiene hambre 🍎':p.happy<35?'Quiere jugar 🎾':p.energy<30?'Tiene sueño 😴':'¡Muy feliz! 💖';
- return`<button class="w big" onclick="go('pet')" style="border-color:color-mix(in srgb,var(--i) 45%,var(--line))"><span style="font-size:42px">${inf.emoji}${p.acc||''}</span><div style="flex:1"><small>Mi Mascota · Nivel ${inf.lv} (${inf.stName})</small><br><b>${esc(p.name)}</b><br><small>${mood} · 🍎${p.hunger}% 💖${p.happy}% ⚡${p.energy}%</small></div></button>`;
+ return`<button class="w big" onclick="go('pet')"><span style="font-size:42px">${inf.emoji}${p.acc||''}</span><div style="flex:1"><small>Mi Mascota · Nivel ${inf.lv} (${inf.stName})</small><br><b>${esc(p.name)}</b><br><small>${mood} · 🍎${p.hunger}% 💖${p.happy}% ⚡${p.energy}%</small></div></button>`;
 }
 let petPickSp='dog',petAnim='';
 function petScreen(){
