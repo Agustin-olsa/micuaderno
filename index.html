@@ -1345,7 +1345,7 @@ A.ahorc={g:'j',n:'Ahorcado',e:'🪢',make:()=>{
     const render=()=>{
       const letters=word.split('');
       const won=letters.every(l=>guessed.has(l));
-      el.innerHTML=`<div class="card">${drawMan(fails)}<div style="font-size:15px;color:var(--muted);margin:2px 0">Pista: <b>${clue}</b></div><div style="font-size:13px;color:var(--muted)">Fallos: <b>${fails}/${maxF}</b></div><div class="ah-word">${letters.map(l=>`<span class="ah-slot">${guessed.has(l)||fails>=maxF?l:''}</span>`).join('')}</div><div class="ah-kbd">${ABC.map(ch=>{const u=guessed.has(ch);const good=u&&letters.includes(ch);const bad=u&&!letters.includes(ch);return`<button type="button" class="ah-key ${good?'ok':bad?'no':''}" data-ch="${ch}" ${u||won||fails>=maxF?'disabled':''}>${ch}</button>`}).join('')}</div></div>`;
+      el.innerHTML=`<div class="card">${drawMan(fails)}<div style="font-size:15px;color:var(--muted);margin:2px 0">Pista: <b>${clue.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim()}</b></div><div style="font-size:13px;color:var(--muted)">Fallos: <b>${fails}/${maxF}</b></div><div class="ah-word">${letters.map(l=>`<span class="ah-slot">${guessed.has(l)||fails>=maxF?l:''}</span>`).join('')}</div><div class="ah-kbd">${ABC.map(ch=>{const u=guessed.has(ch);const good=u&&letters.includes(ch);const bad=u&&!letters.includes(ch);return`<button type="button" class="ah-key ${good?'ok':bad?'no':''}" data-ch="${ch}" ${u||won||fails>=maxF?'disabled':''}>${ch}</button>`}).join('')}</div></div>`;
       el.querySelectorAll('.ah-key').forEach(btn=>btn.onclick=()=>{
         if(cur.locked)return;
         const ch=btn.dataset.ch;
