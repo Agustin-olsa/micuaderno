@@ -288,8 +288,123 @@ header, .w, .card, .ct, .shp > div, .med div, #dock{
 }
 </style>
 
+
+<style id="realistic-bg-style">
+html, body{background: transparent !important;}
+#demo-scenery, #demo-scenery-style{display: none !important;}
+
+#realistic-bg{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#realistic-bg .rf-photo{
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(1.05) contrast(1.03);
+}
+#realistic-bg .rf-sky{
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 0%, #5b9bd5 0%, #9ec5ea 46%, #dceaf7 82%, #eef4f8 100%);
+}
+#realistic-bg .rf-sun-bloom{
+  position: absolute;
+  top: 4%;
+  right: 10%;
+  width: min(42vw, 380px);
+  height: min(42vw, 380px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle,
+      rgba(255, 250, 232, 0.95) 0%,
+      rgba(255, 236, 194, 0.55) 26%,
+      rgba(255, 245, 224, 0.16) 56%,
+      rgba(255, 255, 255, 0) 75%);
+  filter: blur(8px);
+}
+#realistic-bg .rf-clouds-far{
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 14% at 18% 24%, rgba(255,255,255,0.68), transparent 72%),
+    radial-gradient(ellipse 46% 16% at 56% 19%, rgba(255,255,255,0.58), transparent 74%),
+    radial-gradient(ellipse 42% 15% at 86% 31%, rgba(255,255,255,0.62), transparent 72%),
+    radial-gradient(ellipse 65% 22% at 35% 48%, rgba(255,255,255,0.34), transparent 75%);
+  filter: blur(18px);
+}
+/* Cordillera lejana con perspectiva atmosférica */
+#realistic-bg .rf-mountains-far{
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 10%;
+  height: 34vh;
+  background: linear-gradient(180deg, rgba(132,164,196,0.55) 0%, rgba(176,198,218,0.28) 100%);
+  clip-path: polygon(
+    0% 100%, 0% 62%, 11% 44%, 22% 58%, 35% 33%, 49% 56%,
+    63% 38%, 77% 54%, 89% 36%, 100% 59%, 100% 100%
+  );
+  filter: blur(2.5px);
+}
+/* Ladera más cercana con tonos naturales */
+#realistic-bg .rf-mountains-mid{
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  height: 24vh;
+  background: linear-gradient(180deg, rgba(78,108,96,0.52) 0%, rgba(52,76,70,0.72) 100%);
+  clip-path: polygon(
+    0% 100%, 0% 52%, 16% 34%, 31% 62%, 48% 41%, 66% 64%,
+    83% 38%, 100% 58%, 100% 100%
+  );
+  filter: blur(1.2px);
+}
+/* Niebla suave en el horizonte para integrar el dock y tarjetas */
+#realistic-bg .rf-haze{
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.06) 0%,
+    rgba(255,255,255,0.04) 58%,
+    rgba(235,244,250,0.52) 86%,
+    rgba(244,248,252,0.82) 100%
+  );
+}
+
+#app, #toast{position: relative; z-index: 1;}
+#dock{position: fixed !important; z-index: 4 !important;}
+#toast{position: fixed !important; z-index: 9 !important;}
+
+/* Refuerzo de cristal sobre fotografía/paisaje real */
+header, .w, .card, .ct, .shp > div, .med div, #dock{
+  background: rgba(255,255,255,0.68) !important;
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1.5px solid rgba(255,255,255,0.78) !important;
+}
+</style>
+
 </head>
 <body>
+
+<div id="realistic-bg" aria-hidden="true">
+  
+  <div class="rf-sky"></div>
+  <div class="rf-sun-bloom"></div>
+  <div class="rf-clouds-far"></div>
+  <div class="rf-mountains-far"></div>
+  <div class="rf-mountains-mid"></div>
+  <div class="rf-haze"></div>
+</div>
+
 
 <div id="demo-scenery" aria-hidden="true">
   <svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
