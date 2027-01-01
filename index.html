@@ -247,159 +247,57 @@ header{
 </style>
 
 
-<style id="demo-scenery-style">
-#demo-scenery{
-  position:fixed;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  overflow:hidden;
-}
-#demo-scenery svg{
-  width:100%;
-  height:100%;
-  display:block;
-}
-#app, #dock, #toast{
-  position:relative;
-  z-index:1;
-}
-#dock{position:fixed !important;z-index:4 !important;}
-#toast{position:fixed !important;z-index:9 !important;}
-:root{
-  --glass-bg: rgba(255,255,255,.54);
-  --glass-bg-strong: rgba(255,255,255,.76);
-  --glass-border: rgba(255,255,255,.82);
-  --glass-shadow: 0 10px 26px rgba(30,58,138,.14), inset 0 1px 0 rgba(255,255,255,.92);
-  --text-strong: #1b2845;
-  --text-soft: #475569;
-}
-body{background:transparent !important;}
-header, .w, .card, .ct, .shp > div, .med div, #dock{
-  background: var(--glass-bg) !important;
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
-  border: 1.5px solid var(--glass-border) !important;
-  box-shadow: var(--glass-shadow) !important;
-}
-.w.big{
-  background: linear-gradient(110deg, #fb923c 0%, #f472b6 52%, #a78bfa 100%) !important;
-  color: #fff !important;
-}
-</style>
 
-
-
-<style id="realistic-bg-style">
-html, body{background: transparent !important;}
-#demo-scenery, #demo-scenery-style{display: none !important;}
-
-#realistic-bg{
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-#realistic-bg .rf-photo{
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  filter: saturate(1.05) contrast(1.03);
-}
-#realistic-bg .rf-sky{
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 120% 70% at 50% 0%, #5b9bd5 0%, #9ec5ea 46%, #dceaf7 82%, #eef4f8 100%);
-}
-#realistic-bg .rf-sun-bloom{
-  position: absolute;
-  top: 4%;
-  right: 10%;
-  width: min(42vw, 380px);
-  height: min(42vw, 380px);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle,
-      rgba(255, 250, 232, 0.95) 0%,
-      rgba(255, 236, 194, 0.55) 26%,
-      rgba(255, 245, 224, 0.16) 56%,
-      rgba(255, 255, 255, 0) 75%);
-  filter: blur(8px);
-}
-#realistic-bg .rf-clouds-far{
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 38% 14% at 18% 24%, rgba(255,255,255,0.68), transparent 72%),
-    radial-gradient(ellipse 46% 16% at 56% 19%, rgba(255,255,255,0.58), transparent 74%),
-    radial-gradient(ellipse 42% 15% at 86% 31%, rgba(255,255,255,0.62), transparent 72%),
-    radial-gradient(ellipse 65% 22% at 35% 48%, rgba(255,255,255,0.34), transparent 75%);
-  filter: blur(18px);
-}
-/* Cordillera lejana con perspectiva atmosférica */
-#realistic-bg .rf-mountains-far{
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: 10%;
-  height: 34vh;
-  background: linear-gradient(180deg, rgba(132,164,196,0.55) 0%, rgba(176,198,218,0.28) 100%);
-  clip-path: polygon(
-    0% 100%, 0% 62%, 11% 44%, 22% 58%, 35% 33%, 49% 56%,
-    63% 38%, 77% 54%, 89% 36%, 100% 59%, 100% 100%
-  );
-  filter: blur(2.5px);
-}
-/* Ladera más cercana con tonos naturales */
-#realistic-bg .rf-mountains-mid{
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: 0;
-  height: 24vh;
-  background: linear-gradient(180deg, rgba(78,108,96,0.52) 0%, rgba(52,76,70,0.72) 100%);
-  clip-path: polygon(
-    0% 100%, 0% 52%, 16% 34%, 31% 62%, 48% 41%, 66% 64%,
-    83% 38%, 100% 58%, 100% 100%
-  );
-  filter: blur(1.2px);
-}
-/* Niebla suave en el horizonte para integrar el dock y tarjetas */
-#realistic-bg .rf-haze{
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255,255,255,0.06) 0%,
-    rgba(255,255,255,0.04) 58%,
-    rgba(235,244,250,0.52) 86%,
-    rgba(244,248,252,0.82) 100%
-  );
-}
-
-#app, #toast{position: relative; z-index: 1;}
-#dock{position: fixed !important; z-index: 4 !important;}
-#toast{position: fixed !important; z-index: 9 !important;}
-
-/* Refuerzo de cristal sobre fotografía/paisaje real */
-header, .w, .card, .ct, .shp > div, .med div, #dock{
-  background: rgba(255,255,255,0.68) !important;
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1.5px solid rgba(255,255,255,0.78) !important;
-}
+<style id="force-rainbow-bg">
+  html, body {
+    background: transparent !important;
+    background-image: none !important;
+    min-height: 100%;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("fondo-arcoiris.jpg");
+    background-size: cover;
+    background-position: center 42%;
+    background-repeat: no-repeat;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255,255,255,0.12) 0%,
+      rgba(255,255,255,0.05) 55%,
+      rgba(244,249,255,0.32) 100%
+    );
+  }
+  #app, .app, main, .wrap, .container {
+    background: transparent !important;
+    background-image: none !important;
+  }
+  header, .w, .card, .ct, .shp > div, .med div, #dock {
+    background: rgba(255, 255, 255, 0.66) !important;
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    border: 1.5px solid rgba(255, 255, 255, 0.82) !important;
+  }
+  .w.big {
+    background: linear-gradient(110deg, rgba(251,146,60,0.92) 0%, rgba(244,114,182,0.92) 52%, rgba(167,139,250,0.92) 100%) !important;
+    color: #fff !important;
+  }
 </style>
 
 </head>
 <body>
 
-<div id="realistic-bg" aria-hidden="true">
-  
-  <div class="rf-sky"></div>
-  <div class="rf-sun-bloom"></div>
+<div class="rf-sun-bloom"></div>
   <div class="rf-clouds-far"></div>
   <div class="rf-mountains-far"></div>
   <div class="rf-mountains-mid"></div>
@@ -414,61 +312,6 @@ header, .w, .card, .ct, .shp > div, .med div, #dock{
   <div class="rf-haze"></div>
 </div>
 
-
-<div id="demo-scenery" aria-hidden="true">
-  <svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#8ec5fc"/>
-        <stop offset="52%" stop-color="#d6e8ff"/>
-        <stop offset="100%" stop-color="#eef7ff"/>
-      </linearGradient>
-      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fff7b2" stop-opacity="0.95"/>
-        <stop offset="45%" stop-color="#ffd166" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="islandTop" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#86efac"/>
-        <stop offset="100%" stop-color="#22c55e"/>
-      </linearGradient>
-      <linearGradient id="islandRock" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#a8a29e"/>
-        <stop offset="100%" stop-color="#57534e"/>
-      </linearGradient>
-    </defs>
-    <rect width="1080" height="1920" fill="url(#skyGrad)"/>
-    <circle cx="880" cy="220" r="240" fill="url(#sunGlow)"/>
-    <circle cx="880" cy="220" r="68" fill="#fde047"/>
-    <!-- Nubes suaves -->
-    <g fill="#ffffff" opacity="0.82">
-      <ellipse cx="180" cy="360" rx="130" ry="42"/>
-      <circle cx="135" cy="345" r="46"/>
-      <circle cx="215" cy="335" r="54"/>
-      <ellipse cx="920" cy="470" rx="140" ry="44"/>
-      <circle cx="875" cy="452" r="48"/>
-      <circle cx="965" cy="446" r="56"/>
-    </g>
-    <!-- Montañas lejanas -->
-    <path d="M0 1420 L240 1140 L450 1340 L690 1110 L1080 1430 L1080 1920 L0 1920 Z" fill="#93c5fd" opacity="0.45"/>
-    <!-- Isla flotante izquierda -->
-    <g transform="translate(-40,1180)">
-      <path d="M40 140 L290 140 L215 360 L145 310 L95 340 Z" fill="url(#islandRock)"/>
-      <ellipse cx="165" cy="140" rx="150" ry="42" fill="url(#islandTop)"/>
-      <path d="M110 132 L165 56 L220 132 Z" fill="#4ade80"/>
-      <circle cx="235" cy="108" r="34" fill="#16a34a"/>
-    </g>
-    <!-- Isla flotante derecha -->
-    <g transform="translate(770,1220)">
-      <path d="M30 135 L290 135 L220 350 L150 300 L90 330 Z" fill="url(#islandRock)"/>
-      <ellipse cx="160" cy="135" rx="145" ry="40" fill="url(#islandTop)"/>
-      <rect x="195" y="68" width="16" height="62" rx="6" fill="#78350f"/>
-      <circle cx="203" cy="58" r="44" fill="#22c55e"/>
-    </g>
-    <!-- Bruma inferior -->
-    <rect x="0" y="1560" width="1080" height="360" fill="#ffffff" opacity="0.52"/>
-  </svg>
-</div>
 
 <div id="app">
 <header><button class="chip" id="bk">👤</button><h1 id="ttl">Hola</h1><button class="chip" id="sy" aria-label="Guardar ahora" style="display:none;padding:7px 10px;font-size:14px"></button><button class="chip" id="th">🌓</button><div class="chip">⭐ <span id="score">0</span></div><div id="logo"></div></header>
