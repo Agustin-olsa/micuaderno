@@ -120,6 +120,115 @@ textarea,input{width:100%;font:inherit;font-size:14px;border:2px solid var(--lin
 .pet-acc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .pet-acc button{border:2px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:6px 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .pet-acc button.on{border-color:var(--m);background:color-mix(in srgb,var(--m) 15%,var(--card))}
+
+/* === Rediseño: Jerarquía visual, escala tipográfica, imagen completa, vidrio en capas y luz ambiental === */
+:root{
+  --glass-bg:rgba(255,255,255,.58);
+  --glass-bg-strong:rgba(255,255,255,.76);
+  --glass-border:rgba(255,255,255,.72);
+  --glass-shine:rgba(255,255,255,.85);
+  --glass-shadow:0 12px 32px rgba(27,48,94,.12),inset 0 1px 0 rgba(255,255,255,.85);
+}
+:root[data-theme="dark"]{
+  --glass-bg:rgba(22,30,58,.62);
+  --glass-bg-strong:rgba(28,38,72,.80);
+  --glass-border:rgba(165,198,255,.24);
+  --glass-shine:rgba(210,228,255,.35);
+  --glass-shadow:0 14px 36px rgba(3,7,20,.45),inset 0 1px 0 rgba(255,255,255,.16);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --glass-bg:rgba(22,30,58,.62);
+    --glass-bg-strong:rgba(28,38,72,.80);
+    --glass-border:rgba(165,198,255,.24);
+    --glass-shine:rgba(210,228,255,.35);
+    --glass-shadow:0 14px 36px rgba(3,7,20,.45),inset 0 1px 0 rgba(255,255,255,.16);
+  }
+}
+html,body{min-height:100%}
+body{
+  position:relative;
+  background:
+    radial-gradient(circle at 14% 10%,rgba(255,246,204,.85),transparent 36%),
+    radial-gradient(circle at 88% 18%,rgba(196,181,253,.55),transparent 42%),
+    radial-gradient(circle at 50% 78%,rgba(134,239,172,.35),transparent 48%),
+    linear-gradient(180deg,#8ec5fc 0%,#cfe9ff 44%,#e8f5e9 78%,#b7ebc6 100%) fixed !important;
+  letter-spacing:-.01em;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(ellipse 320px 120px at 12% 28%,rgba(255,255,255,.68),transparent 70%),
+    radial-gradient(ellipse 380px 140px at 86% 34%,rgba(255,255,255,.62),transparent 70%),
+    radial-gradient(ellipse 460px 160px at 50% 94%,rgba(255,255,255,.55),transparent 72%);
+  filter:blur(18px);
+}
+:root[data-theme="dark"] body{
+  background:
+    radial-gradient(circle at 18% 12%,rgba(99,102,241,.36),transparent 42%),
+    radial-gradient(circle at 86% 20%,rgba(20,184,166,.26),transparent 44%),
+    linear-gradient(180deg,#0b132b 0%,#162447 52%,#112a29 100%) fixed !important;
+}
+header{
+  background:var(--glass-bg-strong) !important;
+  backdrop-filter:blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(150%) !important;
+  border:1px solid var(--glass-border) !important;
+  box-shadow:var(--glass-shadow) !important;
+  border-radius:24px !important;
+}
+#ttl{font-size:clamp(17px,2.2vw,20px) !important;font-weight:800 !important}
+.chip{
+  background:var(--glass-bg-strong) !important;
+  backdrop-filter:blur(14px) !important;
+  border:1px solid var(--glass-border) !important;
+  box-shadow:0 6px 18px var(--sh),inset 0 1px 0 var(--glass-shine) !important;
+}
+.card,.w,.opt,.key,.pet-act,.ct,.shp>div,.med div{
+  background:var(--glass-bg) !important;
+  backdrop-filter:blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%) !important;
+  border:1px solid var(--glass-border) !important;
+  box-shadow:var(--glass-shadow) !important;
+}
+.w.big{
+  background:linear-gradient(135deg,rgba(91,108,255,.78),rgba(139,92,246,.72) 55%,rgba(18,165,148,.68)) !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+  box-shadow:0 16px 34px rgba(59,74,189,.26),inset 0 1.5px 0 rgba(255,255,255,.75) !important;
+}
+.w b{font-size:clamp(24px,3.2vw,30px) !important;line-height:1.1}
+h2{
+  font-size:12px !important;
+  letter-spacing:.12em !important;
+  background:var(--glass-bg-strong) !important;
+  backdrop-filter:blur(14px) !important;
+  border:1px solid var(--glass-border) !important;
+  box-shadow:0 6px 18px var(--sh) !important;
+}
+.ic{
+  border-radius:22px !important;
+  border:1.5px solid rgba(255,255,255,.72) !important;
+  box-shadow:0 12px 24px color-mix(in srgb,var(--a) 36%,transparent),inset 0 2px 2px rgba(255,255,255,.75) !important;
+}
+.lvb{
+  background:var(--glass-bg-strong) !important;
+  backdrop-filter:blur(10px) !important;
+  border:1px solid var(--glass-border) !important;
+}
+#dock{
+  background:var(--glass-bg-strong) !important;
+  backdrop-filter:blur(24px) saturate(165%) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%) !important;
+  border:1px solid var(--glass-border) !important;
+  box-shadow:0 14px 36px rgba(20,35,70,.22),inset 0 1px 0 var(--glass-shine) !important;
+  border-radius:30px !important;
+}
+#dock button.on{
+  background:color-mix(in srgb,var(--m) 20%,rgba(255,255,255,.65)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+
 </style>
 </head>
 <body>
@@ -496,7 +605,7 @@ function petStageInfo(p){
 function petWidget(){
  const p=getPet();
  if(!p){
-  return`<button class="w big" onclick="go('pet')"><span style="font-size:40px">🐾</span><div><small>Mi Mascota Virtual</small><br><b>¡Adopta tu mascota!</b><br><small>Cuídala y hazla crecer con tus puntos ⭐</small></div></button>`;
+  return`<button class="w big" onclick="go('pet')"><span style="font-size:42px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))">🐾</span><div style="flex:1"><small>Mi Mascota Virtual</small><br><b>¡Adopta tu mascota!</b><br><small>Cuídala y hazla crecer con tus puntos ⭐</small></div></button>`;
  }
  const inf=petStageInfo(p);
  const mood=p.sleep?'Durmiendo 💤':p.hunger<35?'Tiene hambre 🍎':p.happy<35?'Quiere jugar 🎾':p.energy<30?'Tiene sueño 😴':'¡Muy feliz! 💖';
@@ -963,7 +1072,7 @@ function cal(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+cmo);cons
  $('#pv').onclick=()=>{cmo--;cal()};$('#nx').onclick=()=>{cmo++;cal()}}
 function meds(){const n=pm(),w=Math.round((tot()-n*100));
  main.innerHTML=`<div class="card"><b>Medallas de puntos</b><p style="color:var(--muted);font-size:14px;margin:6px 0">Una nueva cada 100 puntos, ¡sin límite!</p>${n?`<div class="med">${Array.from({length:n},(_,i)=>`<div><span>${PI[i%7]}</span>${(i+1)*100} pts</div>`).join('')}</div>`:''}<p style="margin:12px 0 4px;font-size:14px">Siguiente medalla: ${(n+1)*100} pts (te faltan ${100-w})</p><div class="bar" style="--a:var(--m)"><i style="width:${w}%"></i></div></div><div class="card"><b>Logros</b><div class="med" style="margin-top:10px">${MED.map((m,i)=>`<div class="${D.med.includes(i)?'':'off'}"><span>${m[0]}</span>${m[1]}</div>`).join('')}</div></div>`}
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"\'":'&#39;'}[c]));
 function mkQ(t,x){
  const stop=new Set(['porque','cuando','donde','entonces','también','pero','como','para','desde','hasta','sobre','entre','había','estaba','tenía','todos','todas','siempre','después','mientras','estaban','tenían','aunque','todo','cada','algo','nunca','todavía']);
  const rx=/[a-záéíóúñü]{5,}/g,words=[...new Set((x.toLowerCase().match(rx)||[]).filter(w=>!stop.has(w)))];
