@@ -246,8 +246,106 @@ header{
 }
 </style>
 
+
+<style id="demo-scenery-style">
+#demo-scenery{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+#demo-scenery svg{
+  width:100%;
+  height:100%;
+  display:block;
+}
+#app, #dock, #toast{
+  position:relative;
+  z-index:1;
+}
+#dock{position:fixed !important;z-index:4 !important;}
+#toast{position:fixed !important;z-index:9 !important;}
+:root{
+  --glass-bg: rgba(255,255,255,.54);
+  --glass-bg-strong: rgba(255,255,255,.76);
+  --glass-border: rgba(255,255,255,.82);
+  --glass-shadow: 0 10px 26px rgba(30,58,138,.14), inset 0 1px 0 rgba(255,255,255,.92);
+  --text-strong: #1b2845;
+  --text-soft: #475569;
+}
+body{background:transparent !important;}
+header, .w, .card, .ct, .shp > div, .med div, #dock{
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1.5px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+.w.big{
+  background: linear-gradient(110deg, #fb923c 0%, #f472b6 52%, #a78bfa 100%) !important;
+  color: #fff !important;
+}
+</style>
+
 </head>
 <body>
+
+<div id="demo-scenery" aria-hidden="true">
+  <svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8ec5fc"/>
+        <stop offset="52%" stop-color="#d6e8ff"/>
+        <stop offset="100%" stop-color="#eef7ff"/>
+      </linearGradient>
+      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff7b2" stop-opacity="0.95"/>
+        <stop offset="45%" stop-color="#ffd166" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="islandTop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#86efac"/>
+        <stop offset="100%" stop-color="#22c55e"/>
+      </linearGradient>
+      <linearGradient id="islandRock" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#a8a29e"/>
+        <stop offset="100%" stop-color="#57534e"/>
+      </linearGradient>
+    </defs>
+    <rect width="1080" height="1920" fill="url(#skyGrad)"/>
+    <circle cx="880" cy="220" r="240" fill="url(#sunGlow)"/>
+    <circle cx="880" cy="220" r="68" fill="#fde047"/>
+    <!-- Nubes suaves -->
+    <g fill="#ffffff" opacity="0.82">
+      <ellipse cx="180" cy="360" rx="130" ry="42"/>
+      <circle cx="135" cy="345" r="46"/>
+      <circle cx="215" cy="335" r="54"/>
+      <ellipse cx="920" cy="470" rx="140" ry="44"/>
+      <circle cx="875" cy="452" r="48"/>
+      <circle cx="965" cy="446" r="56"/>
+    </g>
+    <!-- Montañas lejanas -->
+    <path d="M0 1420 L240 1140 L450 1340 L690 1110 L1080 1430 L1080 1920 L0 1920 Z" fill="#93c5fd" opacity="0.45"/>
+    <!-- Isla flotante izquierda -->
+    <g transform="translate(-40,1180)">
+      <path d="M40 140 L290 140 L215 360 L145 310 L95 340 Z" fill="url(#islandRock)"/>
+      <ellipse cx="165" cy="140" rx="150" ry="42" fill="url(#islandTop)"/>
+      <path d="M110 132 L165 56 L220 132 Z" fill="#4ade80"/>
+      <circle cx="235" cy="108" r="34" fill="#16a34a"/>
+    </g>
+    <!-- Isla flotante derecha -->
+    <g transform="translate(770,1220)">
+      <path d="M30 135 L290 135 L220 350 L150 300 L90 330 Z" fill="url(#islandRock)"/>
+      <ellipse cx="160" cy="135" rx="145" ry="40" fill="url(#islandTop)"/>
+      <rect x="195" y="68" width="16" height="62" rx="6" fill="#78350f"/>
+      <circle cx="203" cy="58" r="44" fill="#22c55e"/>
+    </g>
+    <!-- Bruma inferior -->
+    <rect x="0" y="1560" width="1080" height="360" fill="#ffffff" opacity="0.52"/>
+  </svg>
+</div>
+
 <div id="app">
 <header><button class="chip" id="bk">👤</button><h1 id="ttl">Hola</h1><button class="chip" id="sy" aria-label="Guardar ahora" style="display:none;padding:7px 10px;font-size:14px"></button><button class="chip" id="th">🌓</button><div class="chip">⭐ <span id="score">0</span></div><div id="logo"></div></header>
 <main id="main"></main>
