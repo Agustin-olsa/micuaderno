@@ -303,6 +303,56 @@ header{
   }
 </style>
 
+
+
+<style id="p1-glass-typography">
+  /* 1. Cristal más fino y definido */
+  header, .w, .card, .ct, .shp > div, .med div, #dock {
+    background: rgba(255, 255, 255, 0.58) !important;
+    backdrop-filter: blur(16px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow:
+      0 10px 26px rgba(15, 23, 42, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.35) !important;
+  }
+
+  /* 2. Jerarquía tipográfica y contraste sobre cristal */
+  header, .w, .card, .ct, .shp > div, .med div {
+    color: #0f172a !important;
+  }
+  .w h1, .w h2, .w h3, .card h1, .card h2, .card h3,
+  .w strong, .card strong, .w b, .card b {
+    color: #0f172a !important;
+    letter-spacing: -0.015em;
+  }
+  .w small, .card small, .w label, .card label,
+  .w p, .card p {
+    color: #334155 !important;
+  }
+
+  /* 3. Texto blanco más nítido en las tarjetas degradadas */
+  .w.big, .w.big * {
+    color: #ffffff !important;
+  }
+  .w.big h1, .w.big h2, .w.big h3, .w.big strong, .w.big b {
+    text-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+  }
+  .w.big p, .w.big small, .w.big span {
+    text-shadow: 0 1px 4px rgba(15, 23, 42, 0.16);
+  }
+
+  /* 4. Mejora sutil en la legibilidad del dock */
+  #dock {
+    background: rgba(255, 255, 255, 0.68) !important;
+  }
+  #dock a, #dock button {
+    color: #1e293b !important;
+    font-weight: 600;
+  }
+</style>
+
 </head>
 <body>
 
