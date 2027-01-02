@@ -470,7 +470,22 @@ const save=()=>{try{if(R.cur)R.d[R.cur]=D;if(cloud){pushSoon();if(fbU&&R.cur)loc
 const T=()=>new Date().toLocaleDateString('sv');
 const GOAL=100;
 function streak(){let n=0;const d=Date.now();for(let i=0;i<400;i++){const k=new Date(d-i*864e5).toLocaleDateString('sv');if(D.days[k]!==undefined)n++;else if(i>0)break}return n}
-function setScore(d){D.score=Math.max(0,D.score+d);if(d>0){D.days[T()]=(D.days[T()]||0)+d;D.tot=(D.tot||0)+d}if(cur)cur.pts+=d;$('#score').textContent=D.score;save()}
+
+  window.__socSetScoreDelta = function(delta) {
+    try {
+      if (typeof R === "object" && R) {
+        const cur = (R.scores && R.cur && typeof R.scores[R.cur] === "number") ? R.scores[R.cur] : 0;
+        const next = Math.max(0, cur + delta);
+        if (typeof setScore === "function") setScore(next);
+        else if (R.scores && R.cur) R.scores[R.cur] = next;
+        if (typeof saveNow === "function") saveNow();
+        return next;
+      }
+    } catch (_) {}
+    return null;
+  };
+
+  function setScore(d){D.score=Math.max(0,D.score+d);if(d>0){D.days[T()]=(D.days[T()]||0)+d;D.tot=(D.tot||0)+d}if(cur)cur.pts+=d;$('#score').textContent=D.score;save()}
 function spendScore(cost){if(D.score<cost)return false;D.tot=Math.max(D.tot||0,D.score);D.score-=cost;$('#score').textContent=D.score;save();return true}
 function toast(m,ok){const t=$('#toast');t.textContent=m;t.style.background=ok?'var(--ok)':'var(--bad)';t.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('show'),1300)}
 let ac;function beep(ok){if(D.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.connect(g);g.connect(ac.destination);o.type='sine';o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(880,t+.12);g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
@@ -1632,81 +1647,7 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
   }
 
 
-  function actualizarMetaYPuntosHoy(delta) {
-    // 1) Tarjeta de Puntos (ej. "Puntos" + "15")
-    const allEls = Array.from(document.querySelectorAll("section, article, div, button, span, p, strong, h2, h3, h4"));
-    for (const el of allEls) {
-      if (!el || el.closest("#sociales-backdrop, #sociales-section")) continue;
-      if (el.id === "app" || el.tagName === "BODY" || el.tagName === "HTML" || el.tagName === "MAIN") continue;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0 || r.width > 520 || r.height > 260) continue;
-
-      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-      // Caso "Puntos 15"
-      if (/^Puntos\s+-?\d+$/i.test(txt) && el.children.length <= 4) {
-        const numLeaf = Array.from(el.querySelectorAll("span, strong, b, div")).find(
-          (n) => n.children.length === 0 && /^-?\d+$/.test((n.textContent || "").trim())
-        );
-        if (numLeaf) {
-          const cur = parseInt(numLeaf.textContent.trim(), 10);
-          numLeaf.textContent = String(Math.max(0, cur + delta));
-        }
-      }
-
-      // Caso "Meta de hoy ... 15/100 pts"
-      const mMeta = txt.match(/(\d+)\s*\/\s*(\d+)\s*pts/i);
-      if (mMeta && /meta de hoy/i.test(txt)) {
-        const metaMax = parseInt(mMeta[2], 10) || 100;
-        const nuevoHoy = Math.max(0, parseInt(mMeta[1], 10) + delta);
-        const pct = Math.max(0, Math.min(100, Math.round((nuevoHoy / metaMax) * 100)));
-
-        // Reemplazar texto "X/Y pts" en nodo hoja si existe
-        const ratioNode = Array.from(el.querySelectorAll("span, strong, b, div, p")).find(
-          (n) => n.children.length === 0 && /\d+\s*\/\s*\d+\s*pts/i.test(n.textContent || "")
-        );
-        if (ratioNode) {
-          ratioNode.textContent = ratioNode.textContent.replace(/(\d+)(\s*\/\s*\d+\s*pts)/i, nuevoHoy + "$2");
-        }
-
-        // Reemplazar porcentaje (ej. "15%") dentro de la tarjeta o contenedor padre cercano
-        const card = el.closest("section, article, div") || el;
-        const pctNode = Array.from(card.querySelectorAll("span, strong, b, div, text")).find(
-          (n) => n.children.length === 0 && /^\d{1,3}%$/.test((n.textContent || "").trim())
-        );
-        if (pctNode) pctNode.textContent = pct + "%";
-
-        // Actualizar anillo SVG si existe
-        const circle = card.querySelector("circle[stroke-dasharray], circle:last-of-type");
-        if (circle) {
-          const radius = parseFloat(circle.getAttribute("r") || "0");
-          if (radius > 0) {
-            const circ = 2 * Math.PI * radius;
-            circle.style.strokeDasharray = String(circ);
-            circle.style.strokeDashoffset = String(circ * (1 - pct / 100));
-          }
-        }
-      }
-    }
-
-    // 2) Sincronizar claves numéricas típicas en localStorage sin romper nada
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k) continue;
-        const raw = localStorage.getItem(k);
-        if (!raw || raw.length > 200000 || !raw.trim().startsWith("{")) continue;
-        const obj = JSON.parse(raw);
-        let tocado = false;
-        for (const campo of ["todayPoints", "todayPts", "dailyPoints", "hoy", "puntosHoy"]) {
-          if (typeof obj[campo] === "number") {
-            obj[campo] = Math.max(0, obj[campo] + delta);
-            tocado = true;
-          }
-        }
-        if (tocado) localStorage.setItem(k, JSON.stringify(obj));
-      }
-    } catch (_) {}
-  }
+  function actualizarMetaYPuntosHoy(delta) { return; }
 
 
   function fechaHoyISO() {
@@ -1717,76 +1658,21 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     return y + "-" + m + "-" + day;
   }
 
-  function persistirDeltaEnStorage(delta) {
-    const hoy = fechaHoyISO();
-    const clavesPts = ["points", "score", "stars", "puntos", "estrellas", "totalPoints", "xp"];
-    const clavesHoy = ["today", "daily", "todayPoints", "todayPts", "dailyPoints", "hoy", "puntosHoy", "metaHoy"];
-
-    function mutarObjeto(obj, depth) {
-      if (!obj || typeof obj !== "object" || depth > 5) return false;
-      let tocado = false;
-
-      if (Array.isArray(obj)) {
-        for (const item of obj) {
-          if (mutarObjeto(item, depth + 1)) tocado = true;
-        }
-        return tocado;
-      }
-
-      for (const k of Object.keys(obj)) {
-        const val = obj[k];
-        const kl = k.toLowerCase();
-
-        if (typeof val === "number") {
-          if (clavesPts.includes(k) || kl.includes("point") || kl.includes("score") || kl.includes("star") || kl.includes("punt")) {
-            if (!kl.includes("goal") && !kl.includes("meta") && !kl.includes("target") && !kl.includes("max")) {
-              obj[k] = Math.max(0, val + delta);
-              tocado = true;
-            }
-          }
-          if (clavesHoy.includes(k) || (kl.includes("today") && !kl.includes("goal")) || (kl.includes("hoy") && !kl.includes("meta"))) {
-            obj[k] = Math.max(0, val + delta);
-            tocado = true;
-          }
-        } else if (val && typeof val === "object") {
-          // Si hay un mapa por fecha tipo { "2027-01-02": 15 } o { "2027-01-02": { pts: 15 } }
-          if (k === hoy || kl.includes("history") || kl.includes("days") || kl.includes("dias") || kl.includes("log")) {
-            if (typeof obj[hoy] === "number") {
-              obj[hoy] = Math.max(0, obj[hoy] + delta);
-              tocado = true;
-            } else if (obj[hoy] && typeof obj[hoy] === "object") {
-              for (const subK of Object.keys(obj[hoy])) {
-                if (typeof obj[hoy][subK] === "number") {
-                  obj[hoy][subK] = Math.max(0, obj[hoy][subK] + delta);
-                  tocado = true;
-                }
-              }
-            }
-          }
-          if (mutarObjeto(val, depth + 1)) tocado = true;
-        }
-      }
-      return tocado;
-    }
-
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (!key) continue;
-        const raw = localStorage.getItem(key);
-        if (!raw || raw.length > 500000) continue;
-        const trimmed = raw.trim();
-        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-          const parsed = JSON.parse(raw);
-          if (mutarObjeto(parsed, 0)) {
-            localStorage.setItem(key, JSON.stringify(parsed));
-          }
-        }
-      }
-    } catch (_) {}
-  }
+  function persistirDeltaEnStorage(delta) { return; }
 
   function ajustarPuntos(delta, msg) {
+    if (typeof window.__socSetScoreDelta === "function") {
+      const realVal = window.__socSetScoreDelta(delta);
+      if (typeof realVal === "number") {
+        pts = realVal;
+        const b = document.getElementById("soc-pts");
+        if (b) b.textContent = "Estrellas: " + pts;
+        if (typeof window.toast === "function" && msg) {
+          try { window.toast(msg, delta > 0); } catch (_) {}
+        }
+        return;
+      }
+    }
     const totalGlobal = aplicarDeltaEstrellaGlobal(delta);
     actualizarMetaYPuntosHoy(delta);
     persistirDeltaEnStorage(delta);
