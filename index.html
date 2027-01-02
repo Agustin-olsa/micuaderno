@@ -406,6 +406,8 @@ header{
     border: 1px solid rgba(15, 23, 42, 0.14); background: rgba(255, 255, 255, 0.95); color: #0f172a;
     border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
   }
+  .soc-progress { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0 10px; font-size: 0.92rem; font-weight: 800; color: #334155; }
+  .soc-stars { font-size: 1.15rem; letter-spacing: 2px; }
   .soc-compass { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 44px); gap: 6px; justify-content: center; align-items: center; margin: 10px 0 12px; }
   .soc-dir { border-radius: 12px; border: 1px solid rgba(15, 23, 42, 0.15); background: rgba(255, 255, 255, 0.95); font-weight: 800; cursor: pointer; height: 100%; }
   .soc-dir.n { grid-column: 2; grid-row: 1; }
@@ -418,6 +420,8 @@ header{
   .soc-opt.ok { background: #dcfce7; border-color: #16a34a; }
   .soc-opt.bad { background: #fee2e2; border-color: #dc2626; }
   .soc-feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 700; min-height: 1.2em; }
+  .soc-summary { padding: 14px; border-radius: 16px; background: #f8fafc; border: 1px solid #cbd5e1; margin-top: 8px; }
+  .soc-summary h4 { margin: 0 0 6px; font-size: 1.05rem; }
   .soc-next { margin-top: 10px; padding: 8px 14px; border-radius: 10px; border: none; background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
 </style>
 </head>
@@ -1432,29 +1436,223 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
 </script>
 <script id="sociales-addon">
 (function () {
-  const PREG_CONT = [
+  const TOTAL_Q = 10;
+  const PTS_OK = 5;
+  const PTS_BAD = -2;
+
+  const BANCO_CONT = [
     { q: "¿En qué continente vive el león y la jirafa?", opts: ["África", "Europa", "Antártida"], ans: 0 },
     { q: "¿Qué animal es típico de Oceanía?", opts: ["Koala", "Oso polar", "Reno"], ans: 0 },
     { q: "¿En qué continente hace muchísimo frío y viven pingüinos?", opts: ["Asia", "Antártida", "África"], ans: 1 },
     { q: "¿Dónde vive el panda gigante?", opts: ["Asia", "Europa", "América"], ans: 0 },
     { q: "¿Qué continente incluye España y el lince ibérico?", opts: ["Europa", "Oceanía", "África"], ans: 0 },
-    { q: "¿Qué animal puedes encontrar en América?", opts: ["Llama", "Camello", "Canguro"], ans: 0 }
+    { q: "¿Qué animal puedes encontrar en América?", opts: ["Llama", "Camello", "Canguro"], ans: 0 },
+    { q: "¿De qué continente es propio el canguro?", opts: ["Oceanía", "Europa", "América"], ans: 0 },
+    { q: "¿En qué continente vive el tigre de Bengala?", opts: ["Asia", "África", "Antártida"], ans: 0 },
+    { q: "¿Qué animal es característico del Ártico y el norte de América/Europa?", opts: ["Oso polar", "Cebra", "Koala"], ans: 0 },
+    { q: "¿En qué continente vive el colibrí?", opts: ["América", "Oceanía", "Antártida"], ans: 0 },
+    { q: "¿Dónde habitan los camellos en grandes desiertos?", opts: ["Asia y África", "Europa y Oceanía", "Antártida"], ans: 0 },
+    { q: "¿Qué animal vive en las costas heladas de la Antártida?", opts: ["Foca leopardo", "Elefante africano", "Jaguar"], ans: 0 },
+    { q: "¿En qué continente está Francia e Italia?", opts: ["Europa", "América", "Oceanía"], ans: 0 },
+    { q: "¿En qué continente está México, Brasil y Canadá?", opts: ["América", "África", "Asia"], ans: 0 },
+    { q: "¿En qué continente está Egipto y Marruecos?", opts: ["África", "Europa", "Oceanía"], ans: 0 },
+    { q: "¿En qué continente está Japón y China?", opts: ["Asia", "América", "Europa"], ans: 0 },
+    { q: "¿En qué continente está Australia y Nueva Zelanda?", opts: ["Oceanía", "Asia", "África"], ans: 0 },
+    { q: "¿En qué continente está Portugal y Alemania?", opts: ["Europa", "África", "América"], ans: 0 },
+    { q: "¿En qué continente está Argentina y Perú?", opts: ["América", "Asia", "Oceanía"], ans: 0 },
+    { q: "¿En qué continente está India y Corea del Sur?", opts: ["Asia", "África", "Europa"], ans: 0 },
+    { q: "¿En qué continente está Kenia y Sudáfrica?", opts: ["África", "América", "Oceanía"], ans: 0 },
+    { q: "¿En qué continente está Noruega y Grecia?", opts: ["Europa", "Asia", "Antártida"], ans: 0 },
+    { q: "¿Cuál es el continente más grande de la Tierra?", opts: ["Asia", "África", "Europa"], ans: 0 },
+    { q: "¿Cuál es el continente más pequeño (sin contar islas sueltas)?", opts: ["Oceanía", "Asia", "América"], ans: 0 },
+    { q: "¿En qué continente está el río Amazonas?", opts: ["América", "África", "Oceanía"], ans: 0 },
+    { q: "¿En qué continente está el desierto del Sáhara?", opts: ["África", "Asia", "Europa"], ans: 0 },
+    { q: "¿En qué continente está el Polo Sur?", opts: ["Antártida", "Europa", "África"], ans: 0 },
+    { q: "¿En qué continente está el río Nilo?", opts: ["África", "América", "Asia"], ans: 0 },
+    { q: "¿En qué continente está el monte Everest?", opts: ["Asia", "Europa", "América"], ans: 0 },
+    { q: "¿En qué continente está casi todo cubierto de hielo?", opts: ["Antártida", "Oceanía", "África"], ans: 0 },
+    { q: "¿En qué continente está el desierto de Atacama?", opts: ["América", "Europa", "África"], ans: 0 },
+    { q: "¿En qué continente está el mar Mediterráneo al norte?", opts: ["África", "Oceanía", "Antártida"], ans: 0 },
+    { q: "¿Cuántos continentes se suelen estudiar en primaria?", opts: ["6", "3", "12"], ans: 0 },
+    { q: "¿Cuál de estos es un continente?", opts: ["Europa", "Atlántico", "Mediterráneo"], ans: 0 },
+    { q: "¿Cuál de estos NO es un continente?", opts: ["Pacífico", "África", "Oceanía"], ans: 0 },
+    { q: "¿Qué continente se divide habitualmente en Norte, Centro y Sur?", opts: ["América", "Asia", "Europa"], ans: 0 }
   ];
-  const PREG_COORD = [
+
+  (function expandirBancoContinentes() {
+    const pistas = [
+      { cont: "África", items: ["el Sáhara", "el río Nilo", "Egipto", "Kenia", "el león", "la jirafa"] },
+      { cont: "América", items: ["el río Amazonas", "Brasil", "México", "Canadá", "la llama", "el colibrí"] },
+      { cont: "Asia", items: ["el monte Everest", "Japón", "China", "India", "el panda gigante", "el tigre de Bengala"] },
+      { cont: "Europa", items: ["España", "Francia", "Italia", "Alemania", "Grecia", "el lince ibérico"] },
+      { cont: "Oceanía", items: ["Australia", "Nueva Zelanda", "el koala", "el canguro"] },
+      { cont: "Antártida", items: ["el Polo Sur", "los pingüinos", "el hielo polar"] }
+    ];
+    const todosCont = pistas.map((p) => p.cont);
+    for (const p of pistas) {
+      for (const it of p.items) {
+        const distractores = todosCont.filter((c) => c !== p.cont);
+        BANCO_CONT.push({
+          q: "¿En qué continente se encuentra " + it + "?",
+          opts: [p.cont, distractores[0], distractores[1]],
+          ans: 0
+        });
+        if (BANCO_CONT.length >= 100) break;
+      }
+      if (BANCO_CONT.length >= 100) break;
+    }
+    while (BANCO_CONT.length < 100) {
+      const base = BANCO_CONT[BANCO_CONT.length % 36];
+      BANCO_CONT.push({ q: base.q, opts: base.opts.slice(), ans: base.ans });
+    }
+  })();
+
+  const BANCO_COORD = [
     { q: "Si miras al Norte y giras a tu derecha, ¿qué punto cardinal es?", opts: ["Este", "Oeste", "Sur"], ans: 0 },
     { q: "El punto cardinal contrario al Norte es el...", opts: ["Sur", "Este", "Oeste"], ans: 0 },
     { q: "Por donde suele salir el sol por las mañanas es el...", opts: ["Este", "Oeste", "Norte"], ans: 0 },
     { q: "Si el Norte está arriba en el mapa, ¿dónde está el Oeste?", opts: ["A la izquierda", "A la derecha", "Abajo"], ans: 0 },
-    { q: "Si caminas hacia el Sur y das media vuelta, vas hacia el...", opts: ["Norte", "Este", "Oeste"], ans: 0 }
+    { q: "Si caminas hacia el Sur y das media vuelta, vas hacia el...", opts: ["Norte", "Este", "Oeste"], ans: 0 },
+    { q: "En una brújula, ¿qué letra indica el Norte?", opts: ["N", "S", "E"], ans: 0 },
+    { q: "Si el Este está a tu derecha, ¿qué punto cardinal está a tu izquierda?", opts: ["Oeste", "Sur", "Norte"], ans: 0 },
+    { q: "Por donde suele ponerse el sol al atardecer es el...", opts: ["Oeste", "Este", "Norte"], ans: 0 },
+    { q: "El punto cardinal opuesto al Este es el...", opts: ["Oeste", "Norte", "Sur"], ans: 0 },
+    { q: "Si vas hacia el Norte y das media vuelta, vas hacia el...", opts: ["Sur", "Este", "Oeste"], ans: 0 }
   ];
-  let pts = 0, idxC = 0, idxR = 0;
 
-  function premiar(n, msg) {
-    pts += n;
+  let pts = 0;
+  const sesiones = {
+    continentes: { ronda: [], idx: 0, aciertos: 0, fallos: 0, puntosRonda: 0, respondida: false },
+    coordenadas: { ronda: [], idx: 0, aciertos: 0, fallos: 0, puntosRonda: 0, respondida: false }
+  };
+
+  function barajar(arr) {
+    const copia = arr.slice();
+    for (let i = copia.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
+
+  function construirRonda(banco) {
+    const ronda = [];
+    while (ronda.length < TOTAL_Q) {
+      const bloque = barajar(banco);
+      for (let i = 0; i < bloque.length && ronda.length < TOTAL_Q; i++) {
+        const item = bloque[i];
+        const pares = item.opts.map((texto, idx) => ({ texto, esCorrecta: idx === item.ans }));
+        const mezcladas = barajar(pares);
+        ronda.push({
+          q: item.q,
+          opts: mezcladas.map((m) => m.texto),
+          ans: mezcladas.findIndex((m) => m.esCorrecta)
+        });
+      }
+    }
+    return ronda;
+  }
+
+  function calcularEstrellas(aciertos) {
+    if (aciertos >= 9) return "⭐⭐⭐";
+    if (aciertos >= 6) return "⭐⭐☆";
+    if (aciertos >= 3) return "⭐☆☆";
+    return "☆☆☆";
+  }
+
+  function ajustarPuntos(delta, msg) {
+    pts = Math.max(0, pts + delta);
     const b = document.getElementById("soc-pts");
     if (b) b.textContent = "Puntos Sociales: " + pts;
-    if (typeof window.addScore === "function") try { window.addScore(n); } catch (_) {}
-    if (typeof window.toast === "function") try { window.toast(msg, true); } catch (_) {}
+    if (typeof window.addScore === "function") {
+      try { window.addScore(delta); } catch (_) {}
+    }
+    if (typeof window.toast === "function" && msg) {
+      try { window.toast(msg, delta > 0); } catch (_) {}
+    }
+  }
+
+  function iniciarRonda(modo) {
+    const esCont = modo === "continentes";
+    const st = sesiones[modo];
+    st.ronda = construirRonda(esCont ? BANCO_CONT : BANCO_COORD);
+    st.idx = 0; st.aciertos = 0; st.fallos = 0; st.puntosRonda = 0; st.respondida = false;
+    renderModo(modo);
+  }
+
+  function renderModo(modo) {
+    const backdrop = document.getElementById("sociales-backdrop");
+    if (!backdrop) return;
+    const esCont = modo === "continentes";
+    const st = sesiones[modo];
+    const pref = esCont ? "soc-cont" : "soc-coord";
+
+    const progEl = backdrop.querySelector("#" + pref + "-prog");
+    const starsEl = backdrop.querySelector("#" + pref + "-stars");
+    const qEl = backdrop.querySelector("#" + pref + "-q");
+    const optsEl = backdrop.querySelector("#" + pref + "-opts");
+    const fbEl = backdrop.querySelector("#" + pref + "-fb");
+    const nextBtn = backdrop.querySelector("#" + pref + "-next");
+    const sumEl = backdrop.querySelector("#" + pref + "-summary");
+
+    if (sumEl) { sumEl.style.display = "none"; sumEl.innerHTML = ""; }
+    st.respondida = false;
+
+    if (st.idx >= st.ronda.length) {
+      qEl.textContent = ""; optsEl.innerHTML = ""; fbEl.textContent = "";
+      nextBtn.textContent = "Jugar otra ronda de 10";
+      nextBtn.disabled = false;
+      if (progEl) progEl.textContent = "Ronda completada: " + st.aciertos + "/" + TOTAL_Q + " aciertos";
+      if (starsEl) starsEl.textContent = calcularEstrellas(st.aciertos);
+      if (sumEl) {
+        sumEl.style.display = "block";
+        sumEl.innerHTML =
+          "<h4>¡Ronda terminada! " + calcularEstrellas(st.aciertos) + "</h4>" +
+          "<div>Aciertos: <strong>" + st.aciertos + "</strong> · Fallos: <strong>" + st.fallos + "</strong></div>" +
+          "<div>Puntos en esta ronda: <strong>" + (st.puntosRonda >= 0 ? "+" : "") + st.puntosRonda + "</strong></div>";
+      }
+      return;
+    }
+
+    const item = st.ronda[st.idx];
+    if (progEl) progEl.textContent = "Pregunta " + (st.idx + 1) + " de " + TOTAL_Q + " · Ronda: " + (st.puntosRonda >= 0 ? "+" : "") + st.puntosRonda + " pts";
+    if (starsEl) starsEl.textContent = calcularEstrellas(st.aciertos);
+
+    qEl.textContent = item.q;
+    fbEl.textContent = "";
+    nextBtn.textContent = st.idx === TOTAL_Q - 1 ? "Ver estrellas" : "Siguiente pregunta";
+    nextBtn.disabled = true;
+    optsEl.innerHTML = "";
+
+    item.opts.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "soc-opt";
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if (st.respondida) return;
+        st.respondida = true;
+        optsEl.querySelectorAll("button").forEach((x) => (x.disabled = true));
+        if (i === item.ans) {
+          btn.classList.add("ok");
+          st.aciertos += 1;
+          st.puntosRonda += PTS_OK;
+          fbEl.textContent = "¡Muy bien! +5 puntos";
+          ajustarPuntos(PTS_OK, "¡Acierto en Sociales! +5");
+        } else {
+          btn.classList.add("bad");
+          optsEl.children[item.ans].classList.add("ok");
+          st.fallos += 1;
+          st.puntosRonda += PTS_BAD;
+          fbEl.textContent = "Fallada (-2 pts). La correcta era: " + item.opts[item.ans] + ".";
+          ajustarPuntos(PTS_BAD, "Pregunta fallada en Sociales (-2)");
+        }
+        if (progEl) progEl.textContent = "Pregunta " + (st.idx + 1) + " de " + TOTAL_Q + " · Ronda: " + (st.puntosRonda >= 0 ? "+" : "") + st.puntosRonda + " pts";
+        if (starsEl) starsEl.textContent = calcularEstrellas(st.aciertos);
+        nextBtn.disabled = false;
+      };
+      optsEl.appendChild(btn);
+    });
   }
 
   function construirModal() {
@@ -1472,13 +1670,22 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
         </div>
         <div class="soc-widget" id="widget-continentes">
           <h3>🌐 Continentes</h3>
+          <div class="soc-progress">
+            <span id="soc-cont-prog">Pregunta 1 de 10</span>
+            <span class="soc-stars" id="soc-cont-stars">☆☆☆</span>
+          </div>
           <div id="soc-cont-q" style="font-weight:700;"></div>
           <div class="soc-options" id="soc-cont-opts"></div>
           <div class="soc-feedback" id="soc-cont-fb"></div>
+          <div class="soc-summary" id="soc-cont-summary" style="display:none;"></div>
           <button type="button" class="soc-next" id="soc-cont-next">Siguiente pregunta</button>
         </div>
         <div class="soc-widget" id="widget-coordenadas">
           <h3>🧭 Coordenadas (N, S, E, O)</h3>
+          <div class="soc-progress">
+            <span id="soc-coord-prog">Pregunta 1 de 10</span>
+            <span class="soc-stars" id="soc-coord-stars">☆☆☆</span>
+          </div>
           <div class="soc-compass">
             <button type="button" class="soc-dir n" data-dir="Norte">N</button>
             <button type="button" class="soc-dir w" data-dir="Oeste">O</button>
@@ -1489,42 +1696,22 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
           <div id="soc-coord-q" style="font-weight:700;"></div>
           <div class="soc-options" id="soc-coord-opts"></div>
           <div class="soc-feedback" id="soc-coord-fb"></div>
+          <div class="soc-summary" id="soc-coord-summary" style="display:none;"></div>
           <button type="button" class="soc-next" id="soc-coord-next">Siguiente pregunta</button>
         </div>
       </div>
     `;
 
-    function renderQuiz(list, getIdx, qId, optsId, fbId) {
-      const item = list[getIdx() % list.length];
-      backdrop.querySelector("#" + qId).textContent = item.q;
-      const optsEl = backdrop.querySelector("#" + optsId);
-      const fbEl = backdrop.querySelector("#" + fbId);
-      fbEl.textContent = "";
-      optsEl.innerHTML = "";
-      item.opts.forEach((opt, i) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "soc-opt";
-        btn.textContent = opt;
-        btn.onclick = () => {
-          optsEl.querySelectorAll("button").forEach((x) => (x.disabled = true));
-          if (i === item.ans) {
-            btn.classList.add("ok");
-            fbEl.textContent = "¡Muy bien! +10 pts";
-            premiar(10, "¡Respuesta correcta en Sociales!");
-          } else {
-            btn.classList.add("bad");
-            optsEl.children[item.ans].classList.add("ok");
-            fbEl.textContent = "Casi: la correcta es " + item.opts[item.ans] + ".";
-          }
-        };
-        optsEl.appendChild(btn);
-      });
-    }
-    const drawC = () => renderQuiz(PREG_CONT, () => idxC, "soc-cont-q", "soc-cont-opts", "soc-cont-fb");
-    const drawR = () => renderQuiz(PREG_COORD, () => idxR, "soc-coord-q", "soc-coord-opts", "soc-coord-fb");
-    backdrop.querySelector("#soc-cont-next").onclick = () => { idxC++; drawC(); };
-    backdrop.querySelector("#soc-coord-next").onclick = () => { idxR++; drawR(); };
+    backdrop.querySelector("#soc-cont-next").onclick = () => {
+      const st = sesiones.continentes;
+      if (st.idx >= st.ronda.length) iniciarRonda("continentes");
+      else { st.idx += 1; renderModo("continentes"); }
+    };
+    backdrop.querySelector("#soc-coord-next").onclick = () => {
+      const st = sesiones.coordenadas;
+      if (st.idx >= st.ronda.length) iniciarRonda("coordenadas");
+      else { st.idx += 1; renderModo("coordenadas"); }
+    };
 
     const cerrar = () => backdrop.classList.remove("open");
     backdrop.querySelector("#soc-close").onclick = cerrar;
@@ -1533,7 +1720,6 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     backdrop.querySelectorAll(".soc-dir[data-dir]").forEach((btn) => {
       btn.onclick = () => { backdrop.querySelector("#soc-coord-fb").textContent = "Has señalado el " + btn.dataset.dir + "."; };
     });
-    drawC(); drawR();
     return backdrop;
   }
 
@@ -1544,6 +1730,7 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     backdrop.querySelector("#widget-continentes").classList.toggle("active", isCont);
     backdrop.querySelector("#widget-coordenadas").classList.toggle("active", !isCont);
     backdrop.querySelector("#soc-modal-title").textContent = isCont ? "🌍 Continentes · Sociales" : "🧭 Coordenadas · Sociales";
+    iniciarRonda(modo);
     backdrop.classList.add("open");
   }
 
@@ -1582,7 +1769,6 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
       (el) => el.children.length === 0 && isVisible(el) && (el.textContent || "").trim().toUpperCase() === "JUEGOS"
     );
     if (juegosEl) {
-      // Subir hasta el contenedor que sea hermano de la sección anterior (Conocimiento del Medio)
       let target = juegosEl;
       while (target.parentElement && target.parentElement !== document.body && target.parentElement.children.length < 3) {
         target = target.parentElement;
