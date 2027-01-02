@@ -473,13 +473,11 @@ function streak(){let n=0;const d=Date.now();for(let i=0;i<400;i++){const k=new 
 
   window.__socSetScoreDelta = function(delta) {
     try {
-      if (typeof R === "object" && R) {
-        const cur = (R.scores && R.cur && typeof R.scores[R.cur] === "number") ? R.scores[R.cur] : 0;
-        const next = Math.max(0, cur + delta);
-        if (typeof setScore === "function") setScore(next);
-        else if (R.scores && R.cur) R.scores[R.cur] = next;
-        if (typeof saveNow === "function") saveNow();
-        return next;
+      if (typeof setScore === "function") {
+        setScore(delta);
+        if (typeof D === "object" && D && typeof D.score === "number") {
+          return D.score;
+        }
       }
     } catch (_) {}
     return null;
