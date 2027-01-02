@@ -1562,15 +1562,73 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
 
   
   
-  function leerEstrellaCabecera() {
+
+  function buscarInsigniaEstrella() {
+    const nodos = Array.from(document.querySelectorAll("header *, nav *, .topbar *, .hud *, button, span, div"));
+    for (const el of nodos) {
+      if (!el || !el.parentElement) continue;
+      if (el.closest("#sociales-backdrop, #sociales-section")) continue;
+      if (el.id === "app" || el.tagName === "BODY" || el.tagName === "HTML" || el.tagName === "MAIN") continue;
+      if (el.children.length > 2) continue;
+
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.width > 180 || r.height > 80) continue;
+
+      const txt = (el.textContent || "").trim();
+      const tieneEstrella = /[⭐★]/.test(txt) || Boolean(el.querySelector("svg, img[src*='star' i], img[alt*='estrella' i]"));
+      if (!tieneEstrella) continue;
+
+      // Caso 1: el número está dentro de un hijo pequeño (ej. <span>0</span> o <strong>15</strong>)
+      const hijos = Array.from(el.querySelectorAll("span, strong, b"));
+      for (const h of hijos) {
+        if (h.children.length === 0 && /^-?\d+$/.test((h.textContent || "").trim())) {
+          return { target: h, mode: "replace-all", value: parseInt(h.textContent.trim(), 10) };
+        }
+      }
+
+      // Caso 2: texto corto tipo "⭐ 0" o "★ 15" sin saltos de línea largos
+      if (txt.length <= 12) {
+        const m = txt.match(/(-?\d+)\s*$/);
+        if (m) {
+          const textNodes = Array.from(el.childNodes).filter((n) => n.nodeType === 3 && /-?\d+/.test(n.textContent || ""));
+          if (textNodes.length > 0) {
+            return { target: textNodes[textNodes.length - 1], mode: "node-regex", value: parseInt(m[1], 10) };
+          }
+        }
+      }
+    }
     return null;
   }
 
+  function leerEstrellaCabecera() {
+    const ins = buscarInsigniaEstrella();
+    return ins ? { value: ins.value } : null;
+  }
+
   function aplicarDeltaEstrellaGlobal(delta) {
-    if (typeof window.addScore === "function") {
-      try { window.addScore(delta); } catch (_) {}
+    let llamadoHook = false;
+    for (const fnName of ["addScore", "addStars", "addPoints"]) {
+      if (typeof window[fnName] === "function") {
+        try { window[fnName](delta); llamadoHook = true; } catch (_) {}
+      }
     }
-    return null;
+
+    const ins = buscarInsigniaEstrella();
+    if (!ins) return null;
+
+    const nuevoValor = Math.max(0, ins.value + delta);
+    // Si el hook de la app ya cambió el número visible, respetamos su valor
+    const despues = buscarInsigniaEstrella();
+    if (llamadoHook && despues && despues.value !== ins.value) {
+      return despues.value;
+    }
+
+    if (ins.mode === "replace-all") {
+      ins.target.textContent = String(nuevoValor);
+    } else if (ins.mode === "node-regex") {
+      ins.target.textContent = ins.target.textContent.replace(/(-?\d+)(\s*)$/, String(nuevoValor) + "$2");
+    }
+    return nuevoValor;
   }
 
   function ajustarPuntos(delta, msg) {
