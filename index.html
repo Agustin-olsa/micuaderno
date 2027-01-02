@@ -1683,6 +1683,46 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
   setTimeout(syncSocialesVisibility, 250);
 
 })();
+
+
+  function colocarSocialesEntreJuegosYRepaso() {
+    const sec = document.getElementById("sociales-section");
+    if (!sec) return;
+
+    const isVisible = (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    };
+
+    // Buscar el encabezado o etiqueta JUEGOS visible (justo debajo de Conocimiento del Medio / Estaciones y tiempo)
+    const juegosLabel = Array.from(document.querySelectorAll("*")).find(
+      (el) => el.children.length === 0 && isVisible(el) && (el.textContent || "").trim().toUpperCase() === "JUEGOS"
+    );
+
+    if (juegosLabel) {
+      let juegosBlock = juegosLabel;
+      while (
+        juegosBlock.parentElement &&
+        juegosBlock.parentElement !== document.body &&
+        juegosBlock.parentElement.children.length === 1
+      ) {
+        juegosBlock = juegosBlock.parentElement;
+      }
+      const parent = juegosBlock.parentElement;
+      if (parent && (sec.parentElement !== parent || sec.nextElementSibling !== juegosBlock)) {
+        parent.insertBefore(sec, juegosBlock);
+      }
+    }
+
+    // Mantener oculta la ayuda de Continentes
+    const globeBar = document.getElementById("soc-globe-bar");
+    const globeInfo = document.getElementById("soc-globe-info");
+    if (globeBar) globeBar.style.display = "none";
+    if (globeInfo) globeInfo.style.display = "none";
+  }
+
 </script>
 </body>
 </html>
