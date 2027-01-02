@@ -1561,74 +1561,16 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
   }
 
   
+  
   function leerEstrellaCabecera() {
-    const candidatos = Array.from(document.querySelectorAll("header button, header div, header span, nav button, nav div, nav span, button, span, div"));
-    for (const el of candidatos) {
-      if (el.closest && el.closest("#sociales-backdrop")) continue;
-      if (el.children.length > 3) continue;
-      const txt = (el.textContent || "").trim();
-      if (!/[⭐★]/.test(txt) && !(el.querySelector && el.querySelector("svg, img[alt*='estrella' i], img[src*='star' i]"))) continue;
-      const m = txt.match(/-?\d+/);
-      if (m) {
-        const numNode = Array.from(el.childNodes).find((n) => n.nodeType === 3 && /-?\d+/.test(n.textContent || ""));
-        return { el, numNode, value: parseInt(m[0], 10) };
-      }
-      const sib = el.nextElementSibling || (el.parentElement && el.parentElement.querySelector("span:last-child, strong:last-child, b:last-child"));
-      if (sib) {
-        const sm = (sib.textContent || "").trim().match(/^-?\d+$/);
-        if (sm) return { el: sib, numNode: null, value: parseInt(sm[0], 10) };
-      }
-    }
     return null;
   }
 
-  function sincronizarLocalStorageEstrellas(nuevoValor) {
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k) continue;
-        const raw = localStorage.getItem(k);
-        if (!raw || raw.length > 200000) continue;
-        if (raw.trim().startsWith("{")) {
-          const obj = JSON.parse(raw);
-          let tocado = false;
-          for (const campo of ["stars", "score", "points", "puntos", "estrellas"]) {
-            if (typeof obj[campo] === "number") { obj[campo] = nuevoValor; tocado = true; }
-          }
-          if (obj.player && typeof obj.player === "object") {
-            for (const campo of ["stars", "score", "points", "puntos", "estrellas"]) {
-              if (typeof obj.player[campo] === "number") { obj.player[campo] = nuevoValor; tocado = true; }
-            }
-          }
-          if (tocado) localStorage.setItem(k, JSON.stringify(obj));
-        }
-      }
-    } catch (_) {}
-  }
-
   function aplicarDeltaEstrellaGlobal(delta) {
-    for (const fnName of ["addStars", "addPoints"]) {
-      if (typeof window[fnName] === "function") {
-        try { window[fnName](delta); } catch (_) {}
-      }
-    }
-
-    const info = leerEstrellaCabecera();
-    let nuevoTotal = null;
-    if (info) {
-      nuevoTotal = Math.max(0, info.value + delta);
-      if (info.numNode) {
-        info.numNode.textContent = info.numNode.textContent.replace(/-?\d+/, String(nuevoTotal));
-      } else {
-        info.el.textContent = String(nuevoTotal);
-      }
-      sincronizarLocalStorageEstrellas(nuevoTotal);
-    }
-
-    if (info === null && typeof window.addScore === "function") {
+    if (typeof window.addScore === "function") {
       try { window.addScore(delta); } catch (_) {}
     }
-    return nuevoTotal;
+    return null;
   }
 
   function ajustarPuntos(delta, msg) {
@@ -1781,7 +1723,7 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
       else { st.idx += 1; renderModo("coordenadas"); }
     };
 
-    const cerrar = () => backdrop.classList.remove("open");
+    const cerrar = () => { backdrop.classList.remove("open"); if (typeof colocar === "function") colocar(); };
     backdrop.querySelector("#soc-close").onclick = cerrar;
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) cerrar(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
