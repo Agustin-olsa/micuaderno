@@ -1708,9 +1708,88 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     } catch (_) {}
   }
 
+
+  function fechaHoyISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function persistirDeltaEnStorage(delta) {
+    const hoy = fechaHoyISO();
+    const clavesPts = ["points", "score", "stars", "puntos", "estrellas", "totalPoints", "xp"];
+    const clavesHoy = ["today", "daily", "todayPoints", "todayPts", "dailyPoints", "hoy", "puntosHoy", "metaHoy"];
+
+    function mutarObjeto(obj, depth) {
+      if (!obj || typeof obj !== "object" || depth > 5) return false;
+      let tocado = false;
+
+      if (Array.isArray(obj)) {
+        for (const item of obj) {
+          if (mutarObjeto(item, depth + 1)) tocado = true;
+        }
+        return tocado;
+      }
+
+      for (const k of Object.keys(obj)) {
+        const val = obj[k];
+        const kl = k.toLowerCase();
+
+        if (typeof val === "number") {
+          if (clavesPts.includes(k) || kl.includes("point") || kl.includes("score") || kl.includes("star") || kl.includes("punt")) {
+            if (!kl.includes("goal") && !kl.includes("meta") && !kl.includes("target") && !kl.includes("max")) {
+              obj[k] = Math.max(0, val + delta);
+              tocado = true;
+            }
+          }
+          if (clavesHoy.includes(k) || (kl.includes("today") && !kl.includes("goal")) || (kl.includes("hoy") && !kl.includes("meta"))) {
+            obj[k] = Math.max(0, val + delta);
+            tocado = true;
+          }
+        } else if (val && typeof val === "object") {
+          // Si hay un mapa por fecha tipo { "2027-01-02": 15 } o { "2027-01-02": { pts: 15 } }
+          if (k === hoy || kl.includes("history") || kl.includes("days") || kl.includes("dias") || kl.includes("log")) {
+            if (typeof obj[hoy] === "number") {
+              obj[hoy] = Math.max(0, obj[hoy] + delta);
+              tocado = true;
+            } else if (obj[hoy] && typeof obj[hoy] === "object") {
+              for (const subK of Object.keys(obj[hoy])) {
+                if (typeof obj[hoy][subK] === "number") {
+                  obj[hoy][subK] = Math.max(0, obj[hoy][subK] + delta);
+                  tocado = true;
+                }
+              }
+            }
+          }
+          if (mutarObjeto(val, depth + 1)) tocado = true;
+        }
+      }
+      return tocado;
+    }
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const raw = localStorage.getItem(key);
+        if (!raw || raw.length > 500000) continue;
+        const trimmed = raw.trim();
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+          const parsed = JSON.parse(raw);
+          if (mutarObjeto(parsed, 0)) {
+            localStorage.setItem(key, JSON.stringify(parsed));
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   function ajustarPuntos(delta, msg) {
     const totalGlobal = aplicarDeltaEstrellaGlobal(delta);
     actualizarMetaYPuntosHoy(delta);
+    persistirDeltaEnStorage(delta);
     pts = totalGlobal !== null ? totalGlobal : Math.max(0, pts + delta);
     const b = document.getElementById("soc-pts");
     if (b) b.textContent = "Estrellas: " + pts;
@@ -1859,7 +1938,8 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
       else { st.idx += 1; renderModo("coordenadas"); }
     };
 
-    const cerrar = () => { backdrop.classList.remove("open"); if (typeof colocar === "function") colocar(); };
+    const cerrar = () => { backdrop.classList.remove("open"); if (typeof colocar === "function") colocar();
+    setTimeout(() => actualizarMetaYPuntosHoy(0), 120); };
     backdrop.querySelector("#soc-close").onclick = cerrar;
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) cerrar(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
