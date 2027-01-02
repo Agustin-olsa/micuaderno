@@ -447,6 +447,8 @@ header{
     max-height: 82vh !important;
     overflow: auto !important;
   }
+
+  #sociales-backdrop .soc-tabs { display: none !important; }
 </style>
 </head>
 <body>
@@ -1654,21 +1656,31 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
   else insertar();
   new MutationObserver(insertar).observe(document.documentElement, { childList: true, subtree: true });
 
-  function actualizarVisibilidadSeccion() {
+  function syncSocialesVisibility() {
     const sec = document.getElementById("sociales-section");
     if (!sec) return;
-    const loginVisible = Array.from(document.querySelectorAll("input[type='password'], button")).some((el) => {
-      const txt = (el.textContent || "").trim();
-      const rect = el.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && (el.type === "password" || txt === "Crear cuenta nueva");
-    });
-    const repaso = Array.from(document.querySelectorAll("*")).find((el) => el.children.length === 0 && (el.textContent || "").trim().toUpperCase() === "REPASO");
-    if (repaso && repaso.parentElement && sec.parentElement !== repaso.parentElement) {
-      repaso.parentElement.insertBefore(sec, repaso.nextSibling);
-    }
-    sec.classList.toggle("soc-hidden", loginVisible);
+    const isVisible = (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    };
+    const texts = Array.from(document.querySelectorAll("button, input, h1, h2, h3, label"))
+      .filter(isVisible)
+      .map((el) => (el.value || el.textContent || "").trim());
+    const inAuthOrAccount = texts.some((t) =>
+      /^(Cerrar sesión|Añadir jugador|Crear cuenta nueva|Entrar)$/i.test(t) ||
+      /Nombre del nuevo jugador|Email de la familia/i.test(t)
+    );
+    const hasHomeGrid = Array.from(document.querySelectorAll("*")).some(
+      (el) => el.children.length === 0 && isVisible(el) && /^(REPASO|JUEGOS)$/i.test((el.textContent || "").trim())
+    );
+    sec.classList.toggle("soc-hidden", inAuthOrAccount || !hasHomeGrid);
   }
-  setInterval(actualizarVisibilidadSeccion, 400);
+  const socVisObserver = new MutationObserver(syncSocialesVisibility);
+  socVisObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+  window.addEventListener("load", syncSocialesVisibility);
+  setTimeout(syncSocialesVisibility, 250);
 
 })();
 </script>
