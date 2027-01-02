@@ -355,6 +355,7 @@ header{
 
 <style id="sociales-addon-style">
   #sociales-section { margin: 22px 0 14px; clear: both; }
+  #sociales-section.soc-hidden { display: none !important; }
   .soc-pill {
     display: inline-block; padding: 7px 18px; border-radius: 999px;
     background: rgba(224, 242, 254, 0.88); border: 1.5px solid rgba(255, 255, 255, 0.92);
@@ -382,30 +383,29 @@ header{
   .soc-tile-wrap:active .soc-tile { transform: translateY(3px); }
 
   #sociales-backdrop {
-    position: fixed; inset: 0; z-index: 2147483647;
-    display: none; align-items: center; justify-content: center;
-    padding: 18px; background: rgba(15, 23, 42, 0.48);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    position: fixed !important; inset: 0 !important; z-index: 2147483647 !important;
+    display: none !important; align-items: center !important; justify-content: center !important;
+    padding: 18px 18px 92px !important; background: rgba(15, 23, 42, 0.52) !important;
+    backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important;
   }
-  #sociales-backdrop.open { display: flex; }
+  #sociales-backdrop.open { display: flex !important; }
   #sociales-panel {
-    width: min(680px, 100%); max-height: 88vh; overflow: auto;
+    position: relative !important; z-index: 2147483647 !important;
+    width: min(680px, 100%) !important; max-height: 82vh !important; overflow: auto !important;
     padding: 20px; border-radius: 24px;
     background: rgba(255, 255, 255, 0.96); border: 1.5px solid rgba(255, 255, 255, 0.98);
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32); color: #0f172a;
   }
   .soc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .soc-header h2 { margin: 0; font-size: 1.15rem; }
-  .soc-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .soc-tabs, #soc-globe-bar, #soc-globe-info { display: none !important; }
   .soc-widget { display: none; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(15, 23, 42, 0.08); }
   .soc-widget.active { display: block; }
   .soc-widget h3 { margin: 0 0 8px; font-size: 1.05rem; }
-  .soc-globe-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
   .soc-chip {
     border: 1px solid rgba(15, 23, 42, 0.14); background: rgba(255, 255, 255, 0.95); color: #0f172a;
     border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
   }
-  .soc-chip.active { background: linear-gradient(110deg, #fb923c, #a78bfa); color: #fff; border-color: transparent; }
   .soc-compass { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 44px); gap: 6px; justify-content: center; align-items: center; margin: 10px 0 12px; }
   .soc-dir { border-radius: 12px; border: 1px solid rgba(15, 23, 42, 0.15); background: rgba(255, 255, 255, 0.95); font-weight: 800; cursor: pointer; height: 100%; }
   .soc-dir.n { grid-column: 2; grid-row: 1; }
@@ -419,36 +419,6 @@ header{
   .soc-opt.bad { background: #fee2e2; border-color: #dc2626; }
   .soc-feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 700; min-height: 1.2em; }
   .soc-next { margin-top: 10px; padding: 8px 14px; border-radius: 10px; border: none; background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
-
-  /* Ocultar Sociales si estamos en login o en otra vista distinta a Inicio */
-  body.auth-open #sociales-section,
-  body.login-open #sociales-section,
-  [data-screen]:not([data-screen="home"]).active ~ #sociales-section { display: none !important; }
-  #sociales-section.soc-hidden { display: none !important; }
-
-  /* Forzar modal real por encima de header y dock */
-  #sociales-backdrop {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 2147483647 !important;
-    display: none !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 18px 18px 92px !important;
-    background: rgba(15, 23, 42, 0.52) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-  }
-  #sociales-backdrop.open { display: flex !important; }
-  #sociales-panel {
-    position: relative !important;
-    z-index: 2147483647 !important;
-    width: min(680px, 100%) !important;
-    max-height: 82vh !important;
-    overflow: auto !important;
-  }
-
-  #sociales-backdrop .soc-tabs { display: none !important; }
 </style>
 </head>
 <body>
@@ -1462,14 +1432,6 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
 </script>
 <script id="sociales-addon">
 (function () {
-  const CONTINENTES = {
-    "América": "Llama, colibrí y jaguar",
-    "Europa": "Lince ibérico, ciervo y erizo",
-    "África": "León, elefante y jirafa",
-    "Asia": "Panda gigante, tigre y camello",
-    "Oceanía": "Canguro, koala y ornitorrinco",
-    "Antártida": "Pingüino emperador y foca"
-  };
   const PREG_CONT = [
     { q: "¿En qué continente vive el león y la jirafa?", opts: ["África", "Europa", "Antártida"], ans: 0 },
     { q: "¿Qué animal es típico de Oceanía?", opts: ["Koala", "Oso polar", "Reno"], ans: 0 },
@@ -1485,7 +1447,7 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     { q: "Si el Norte está arriba en el mapa, ¿dónde está el Oeste?", opts: ["A la izquierda", "A la derecha", "Abajo"], ans: 0 },
     { q: "Si caminas hacia el Sur y das media vuelta, vas hacia el...", opts: ["Norte", "Este", "Oeste"], ans: 0 }
   ];
-  let pts = 0, idxC = 0, idxR = 0, sel = "América";
+  let pts = 0, idxC = 0, idxR = 0;
 
   function premiar(n, msg) {
     pts += n;
@@ -1508,14 +1470,8 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
             <button type="button" class="soc-chip" id="soc-close">Cerrar</button>
           </div>
         </div>
-        <div class="soc-tabs">
-          <button type="button" class="soc-chip active" id="soc-tab-continentes">🌍 Continentes</button>
-          <button type="button" class="soc-chip" id="soc-tab-coordenadas">🧭 Coordenadas</button>
-        </div>
         <div class="soc-widget" id="widget-continentes">
-          <h3>🌐 Continentes (Globo terráqueo)</h3>
-          <div class="soc-globe-bar" id="soc-globe-bar"></div>
-          <div id="soc-globe-info" style="font-size:0.9rem;margin-bottom:8px;"></div>
+          <h3>🌐 Continentes</h3>
           <div id="soc-cont-q" style="font-weight:700;"></div>
           <div class="soc-options" id="soc-cont-opts"></div>
           <div class="soc-feedback" id="soc-cont-fb"></div>
@@ -1537,20 +1493,6 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
         </div>
       </div>
     `;
-    const bar = backdrop.querySelector("#soc-globe-bar");
-    Object.keys(CONTINENTES).forEach((name) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "soc-chip" + (name === sel ? " active" : "");
-      b.textContent = name;
-      b.onclick = () => {
-        sel = name;
-        bar.querySelectorAll(".soc-chip").forEach((x) => x.classList.toggle("active", x.textContent === name));
-        backdrop.querySelector("#soc-globe-info").textContent = "Animales típicos: " + CONTINENTES[name] + ".";
-      };
-      bar.appendChild(b);
-    });
-    backdrop.querySelector("#soc-globe-info").textContent = "Animales típicos: " + CONTINENTES[sel] + ".";
 
     function renderQuiz(list, getIdx, qId, optsId, fbId) {
       const item = list[getIdx() % list.length];
@@ -1601,8 +1543,6 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     const isCont = modo === "continentes";
     backdrop.querySelector("#widget-continentes").classList.toggle("active", isCont);
     backdrop.querySelector("#widget-coordenadas").classList.toggle("active", !isCont);
-    backdrop.querySelector("#soc-tab-continentes").classList.toggle("active", isCont);
-    backdrop.querySelector("#soc-tab-coordenadas").classList.toggle("active", !isCont);
     backdrop.querySelector("#soc-modal-title").textContent = isCont ? "🌍 Continentes · Sociales" : "🧭 Coordenadas · Sociales";
     backdrop.classList.add("open");
   }
@@ -1629,100 +1569,58 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     return sec;
   }
 
+  function colocar() {
+    const sec = document.getElementById("sociales-section");
+    if (!sec) return;
+    const isVisible = (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    };
+    const juegosEl = Array.from(document.querySelectorAll("*")).find(
+      (el) => el.children.length === 0 && isVisible(el) && (el.textContent || "").trim().toUpperCase() === "JUEGOS"
+    );
+    if (juegosEl) {
+      // Subir hasta el contenedor que sea hermano de la sección anterior (Conocimiento del Medio)
+      let target = juegosEl;
+      while (target.parentElement && target.parentElement !== document.body && target.parentElement.children.length < 3) {
+        target = target.parentElement;
+      }
+      if (target.parentElement && (sec.parentElement !== target.parentElement || sec.nextElementSibling !== target)) {
+        target.parentElement.insertBefore(sec, target);
+      }
+    }
+    const texts = Array.from(document.querySelectorAll("button, input, h1, h2, h3, label"))
+      .filter(isVisible)
+      .map((el) => (el.value || el.textContent || "").trim());
+    const inAuth = texts.some((t) =>
+      /^(Cerrar sesión|Añadir jugador|Crear cuenta nueva|Entrar)$/i.test(t) ||
+      /Nombre del nuevo jugador|Email de la familia/i.test(t)
+    );
+    const hasHome = Array.from(document.querySelectorAll("*")).some(
+      (el) => el.children.length === 0 && isVisible(el) && /^(REPASO|JUEGOS)$/i.test((el.textContent || "").trim())
+    );
+    sec.classList.toggle("soc-hidden", inAuth || !hasHome);
+  }
+
   function insertar() {
     if (!document.getElementById("sociales-backdrop")) {
       const modal = construirModal();
       if (modal) document.body.appendChild(modal);
-      const b = document.getElementById("sociales-backdrop");
-      if (b) {
-        b.querySelector("#soc-tab-continentes").onclick = () => mostrarWidget("continentes");
-        b.querySelector("#soc-tab-coordenadas").onclick = () => mostrarWidget("coordenadas");
-      }
     }
-    if (document.getElementById("sociales-section")) return;
-    const sec = construirSeccion();
-    if (!sec) return;
-    const app = document.getElementById("app") || document.body;
-    // Intentar ponerlo después de "Meta de hoy" o al final de #app (nunca arriba del todo)
-    const meta = Array.from(app.querySelectorAll("*")).find((el) => /Meta de hoy/i.test(el.textContent || "") && el.children.length <= 4);
-    if (meta && meta.parentElement) {
-      meta.parentElement.insertBefore(sec, meta.nextSibling);
-    } else {
-      app.appendChild(sec);
+    if (!document.getElementById("sociales-section")) {
+      const sec = construirSeccion();
+      if (sec) (document.getElementById("app") || document.body).appendChild(sec);
     }
+    colocar();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", insertar);
   else insertar();
   new MutationObserver(insertar).observe(document.documentElement, { childList: true, subtree: true });
-
-  function syncSocialesVisibility() {
-    const sec = document.getElementById("sociales-section");
-    if (!sec) return;
-    const isVisible = (el) => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      const s = getComputedStyle(el);
-      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
-    };
-    const texts = Array.from(document.querySelectorAll("button, input, h1, h2, h3, label"))
-      .filter(isVisible)
-      .map((el) => (el.value || el.textContent || "").trim());
-    const inAuthOrAccount = texts.some((t) =>
-      /^(Cerrar sesión|Añadir jugador|Crear cuenta nueva|Entrar)$/i.test(t) ||
-      /Nombre del nuevo jugador|Email de la familia/i.test(t)
-    );
-    const hasHomeGrid = Array.from(document.querySelectorAll("*")).some(
-      (el) => el.children.length === 0 && isVisible(el) && /^(REPASO|JUEGOS)$/i.test((el.textContent || "").trim())
-    );
-    sec.classList.toggle("soc-hidden", inAuthOrAccount || !hasHomeGrid);
-  }
-  const socVisObserver = new MutationObserver(syncSocialesVisibility);
-  socVisObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
-  window.addEventListener("load", syncSocialesVisibility);
-  setTimeout(syncSocialesVisibility, 250);
-
+  setInterval(colocar, 500);
 })();
-
-
-  function colocarSocialesEntreJuegosYRepaso() {
-    const sec = document.getElementById("sociales-section");
-    if (!sec) return;
-
-    const isVisible = (el) => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      const s = getComputedStyle(el);
-      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
-    };
-
-    // Buscar el encabezado o etiqueta JUEGOS visible (justo debajo de Conocimiento del Medio / Estaciones y tiempo)
-    const juegosLabel = Array.from(document.querySelectorAll("*")).find(
-      (el) => el.children.length === 0 && isVisible(el) && (el.textContent || "").trim().toUpperCase() === "JUEGOS"
-    );
-
-    if (juegosLabel) {
-      let juegosBlock = juegosLabel;
-      while (
-        juegosBlock.parentElement &&
-        juegosBlock.parentElement !== document.body &&
-        juegosBlock.parentElement.children.length === 1
-      ) {
-        juegosBlock = juegosBlock.parentElement;
-      }
-      const parent = juegosBlock.parentElement;
-      if (parent && (sec.parentElement !== parent || sec.nextElementSibling !== juegosBlock)) {
-        parent.insertBefore(sec, juegosBlock);
-      }
-    }
-
-    // Mantener oculta la ayuda de Continentes
-    const globeBar = document.getElementById("soc-globe-bar");
-    const globeInfo = document.getElementById("soc-globe-info");
-    if (globeBar) globeBar.style.display = "none";
-    if (globeInfo) globeInfo.style.display = "none";
-  }
-
 </script>
 </body>
 </html>
