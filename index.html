@@ -354,7 +354,7 @@ header{
 </style>
 
 <style id="sociales-addon-style">
-  #sociales-section { margin: 22px 0 14px; }
+  #sociales-section { margin: 22px 0 14px; clear: both; }
   .soc-pill {
     display: inline-block; padding: 7px 18px; border-radius: 999px;
     background: rgba(224, 242, 254, 0.88); border: 1.5px solid rgba(255, 255, 255, 0.92);
@@ -380,21 +380,30 @@ header{
   }
   .soc-tile-wrap:hover .soc-tile { transform: translateY(-2px); }
   .soc-tile-wrap:active .soc-tile { transform: translateY(3px); }
+
+  #sociales-backdrop {
+    position: fixed; inset: 0; z-index: 2147483647;
+    display: none; align-items: center; justify-content: center;
+    padding: 18px; background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  #sociales-backdrop.open { display: flex; }
   #sociales-panel {
-    margin: 18px 0 8px; padding: 16px; border-radius: 22px;
-    background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px) saturate(145%);
-    -webkit-backdrop-filter: blur(16px) saturate(145%); border: 1.5px solid rgba(255, 255, 255, 0.92);
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); color: #0f172a;
+    width: min(680px, 100%); max-height: 88vh; overflow: auto;
+    padding: 20px; border-radius: 24px;
+    background: rgba(255, 255, 255, 0.96); border: 1.5px solid rgba(255, 255, 255, 0.98);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32); color: #0f172a;
   }
   .soc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .soc-header h2 { margin: 0; font-size: 1.15rem; }
-  .soc-widgets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-  .soc-widget { padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.08); }
+  .soc-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .soc-widget { display: none; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(15, 23, 42, 0.08); }
+  .soc-widget.active { display: block; }
   .soc-widget h3 { margin: 0 0 8px; font-size: 1.05rem; }
   .soc-globe-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
   .soc-chip {
     border: 1px solid rgba(15, 23, 42, 0.14); background: rgba(255, 255, 255, 0.95); color: #0f172a;
-    border-radius: 999px; padding: 5px 10px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
   }
   .soc-chip.active { background: linear-gradient(110deg, #fb923c, #a78bfa); color: #fff; border-color: transparent; }
   .soc-compass { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 44px); gap: 6px; justify-content: center; align-items: center; margin: 10px 0 12px; }
@@ -409,7 +418,7 @@ header{
   .soc-opt.ok { background: #dcfce7; border-color: #16a34a; }
   .soc-opt.bad { background: #fee2e2; border-color: #dc2626; }
   .soc-feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 700; min-height: 1.2em; }
-  .soc-next { margin-top: 10px; padding: 7px 12px; border-radius: 10px; border: none; background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
+  .soc-next { margin-top: 10px; padding: 8px 14px; border-radius: 10px; border: none; background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1456,58 +1465,49 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     if (typeof window.toast === "function") try { window.toast(msg, true); } catch (_) {}
   }
 
-  function construir() {
-    if (document.getElementById("sociales-section")) return null;
-    const sec = document.createElement("section");
-    sec.id = "sociales-section";
-    sec.innerHTML = `
-      <div class="soc-pill">Sociales</div>
-      <div class="soc-tiles-grid">
-        <button type="button" class="soc-tile-wrap" id="soc-open-continentes">
-          <span class="soc-tile globe" aria-hidden="true">🌍</span>
-          <span>Continentes</span>
-        </button>
-        <button type="button" class="soc-tile-wrap" id="soc-open-coordenadas">
-          <span class="soc-tile compass" aria-hidden="true">🧭</span>
-          <span>Coordenadas</span>
-        </button>
-      </div>
-      <div id="sociales-panel" style="display:none;">
+  function construirModal() {
+    if (document.getElementById("sociales-backdrop")) return null;
+    const backdrop = document.createElement("div");
+    backdrop.id = "sociales-backdrop";
+    backdrop.innerHTML = `
+      <div id="sociales-panel">
         <div class="soc-header">
-          <h2>🌍 Sociales · 2.º Primaria</h2>
+          <h2 id="soc-modal-title">🌍 Sociales · 2.º Primaria</h2>
           <div>
             <span id="soc-pts" class="soc-chip">Puntos Sociales: 0</span>
             <button type="button" class="soc-chip" id="soc-close">Cerrar</button>
           </div>
         </div>
-        <div class="soc-widgets-grid">
-          <div class="soc-widget" id="widget-continentes">
-            <h3>🌐 Continentes (Globo terráqueo)</h3>
-            <div class="soc-globe-bar" id="soc-globe-bar"></div>
-            <div id="soc-globe-info" style="font-size:0.9rem;margin-bottom:8px;"></div>
-            <div id="soc-cont-q" style="font-weight:700;"></div>
-            <div class="soc-options" id="soc-cont-opts"></div>
-            <div class="soc-feedback" id="soc-cont-fb"></div>
-            <button type="button" class="soc-next" id="soc-cont-next">Siguiente pregunta</button>
+        <div class="soc-tabs">
+          <button type="button" class="soc-chip active" id="soc-tab-continentes">🌍 Continentes</button>
+          <button type="button" class="soc-chip" id="soc-tab-coordenadas">🧭 Coordenadas</button>
+        </div>
+        <div class="soc-widget" id="widget-continentes">
+          <h3>🌐 Continentes (Globo terráqueo)</h3>
+          <div class="soc-globe-bar" id="soc-globe-bar"></div>
+          <div id="soc-globe-info" style="font-size:0.9rem;margin-bottom:8px;"></div>
+          <div id="soc-cont-q" style="font-weight:700;"></div>
+          <div class="soc-options" id="soc-cont-opts"></div>
+          <div class="soc-feedback" id="soc-cont-fb"></div>
+          <button type="button" class="soc-next" id="soc-cont-next">Siguiente pregunta</button>
+        </div>
+        <div class="soc-widget" id="widget-coordenadas">
+          <h3>🧭 Coordenadas (N, S, E, O)</h3>
+          <div class="soc-compass">
+            <button type="button" class="soc-dir n" data-dir="Norte">N</button>
+            <button type="button" class="soc-dir w" data-dir="Oeste">O</button>
+            <div class="soc-dir center">🌐</div>
+            <button type="button" class="soc-dir e" data-dir="Este">E</button>
+            <button type="button" class="soc-dir s" data-dir="Sur">S</button>
           </div>
-          <div class="soc-widget" id="widget-coordenadas">
-            <h3>🧭 Coordenadas (N, S, E, O)</h3>
-            <div class="soc-compass" aria-label="Rosa de los vientos">
-              <button type="button" class="soc-dir n" data-dir="Norte">N</button>
-              <button type="button" class="soc-dir w" data-dir="Oeste">O</button>
-              <div class="soc-dir center">🌐</div>
-              <button type="button" class="soc-dir e" data-dir="Este">E</button>
-              <button type="button" class="soc-dir s" data-dir="Sur">S</button>
-            </div>
-            <div id="soc-coord-q" style="font-weight:700;"></div>
-            <div class="soc-options" id="soc-coord-opts"></div>
-            <div class="soc-feedback" id="soc-coord-fb"></div>
-            <button type="button" class="soc-next" id="soc-coord-next">Siguiente pregunta</button>
-          </div>
+          <div id="soc-coord-q" style="font-weight:700;"></div>
+          <div class="soc-options" id="soc-coord-opts"></div>
+          <div class="soc-feedback" id="soc-coord-fb"></div>
+          <button type="button" class="soc-next" id="soc-coord-next">Siguiente pregunta</button>
         </div>
       </div>
     `;
-    const bar = sec.querySelector("#soc-globe-bar");
+    const bar = backdrop.querySelector("#soc-globe-bar");
     Object.keys(CONTINENTES).forEach((name) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -1516,17 +1516,17 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
       b.onclick = () => {
         sel = name;
         bar.querySelectorAll(".soc-chip").forEach((x) => x.classList.toggle("active", x.textContent === name));
-        sec.querySelector("#soc-globe-info").textContent = "Animales típicos: " + CONTINENTES[name] + ".";
+        backdrop.querySelector("#soc-globe-info").textContent = "Animales típicos: " + CONTINENTES[name] + ".";
       };
       bar.appendChild(b);
     });
-    sec.querySelector("#soc-globe-info").textContent = "Animales típicos: " + CONTINENTES[sel] + ".";
+    backdrop.querySelector("#soc-globe-info").textContent = "Animales típicos: " + CONTINENTES[sel] + ".";
 
     function renderQuiz(list, getIdx, qId, optsId, fbId) {
       const item = list[getIdx() % list.length];
-      sec.querySelector("#" + qId).textContent = item.q;
-      const optsEl = sec.querySelector("#" + optsId);
-      const fbEl = sec.querySelector("#" + fbId);
+      backdrop.querySelector("#" + qId).textContent = item.q;
+      const optsEl = backdrop.querySelector("#" + optsId);
+      const fbEl = backdrop.querySelector("#" + fbId);
       fbEl.textContent = "";
       optsEl.innerHTML = "";
       item.opts.forEach((opt, i) => {
@@ -1551,36 +1551,75 @@ applyTheme();$('#logo').innerHTML=logo(38);$('#fl').innerHTML='<img alt="Agustí
     }
     const drawC = () => renderQuiz(PREG_CONT, () => idxC, "soc-cont-q", "soc-cont-opts", "soc-cont-fb");
     const drawR = () => renderQuiz(PREG_COORD, () => idxR, "soc-coord-q", "soc-coord-opts", "soc-coord-fb");
-    sec.querySelector("#soc-cont-next").onclick = () => { idxC++; drawC(); };
-    sec.querySelector("#soc-coord-next").onclick = () => { idxR++; drawR(); };
-    sec.querySelector("#soc-close").onclick = () => { sec.querySelector("#sociales-panel").style.display = "none"; };
-    const abrir = (id) => {
-      const p = sec.querySelector("#sociales-panel");
-      p.style.display = "block";
-      const t = sec.querySelector("#" + id);
-      if (t) t.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-    sec.querySelector("#soc-open-continentes").onclick = () => abrir("widget-continentes");
-    sec.querySelector("#soc-open-coordenadas").onclick = () => abrir("widget-coordenadas");
-    sec.querySelectorAll(".soc-dir[data-dir]").forEach((btn) => {
-      btn.onclick = () => { sec.querySelector("#soc-coord-fb").textContent = "Has señalado el " + btn.dataset.dir + "."; };
+    backdrop.querySelector("#soc-cont-next").onclick = () => { idxC++; drawC(); };
+    backdrop.querySelector("#soc-coord-next").onclick = () => { idxR++; drawR(); };
+
+    const cerrar = () => backdrop.classList.remove("open");
+    backdrop.querySelector("#soc-close").onclick = cerrar;
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) cerrar(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+    backdrop.querySelectorAll(".soc-dir[data-dir]").forEach((btn) => {
+      btn.onclick = () => { backdrop.querySelector("#soc-coord-fb").textContent = "Has señalado el " + btn.dataset.dir + "."; };
     });
     drawC(); drawR();
+    return backdrop;
+  }
+
+  function mostrarWidget(modo) {
+    const backdrop = document.getElementById("sociales-backdrop");
+    if (!backdrop) return;
+    const isCont = modo === "continentes";
+    backdrop.querySelector("#widget-continentes").classList.toggle("active", isCont);
+    backdrop.querySelector("#widget-coordenadas").classList.toggle("active", !isCont);
+    backdrop.querySelector("#soc-tab-continentes").classList.toggle("active", isCont);
+    backdrop.querySelector("#soc-tab-coordenadas").classList.toggle("active", !isCont);
+    backdrop.querySelector("#soc-modal-title").textContent = isCont ? "🌍 Continentes · Sociales" : "🧭 Coordenadas · Sociales";
+    backdrop.classList.add("open");
+  }
+
+  function construirSeccion() {
+    if (document.getElementById("sociales-section")) return null;
+    const sec = document.createElement("section");
+    sec.id = "sociales-section";
+    sec.innerHTML = `
+      <div class="soc-pill">Sociales</div>
+      <div class="soc-tiles-grid">
+        <button type="button" class="soc-tile-wrap" id="soc-open-continentes">
+          <span class="soc-tile globe" aria-hidden="true">🌍</span>
+          <span>Continentes</span>
+        </button>
+        <button type="button" class="soc-tile-wrap" id="soc-open-coordenadas">
+          <span class="soc-tile compass" aria-hidden="true">🧭</span>
+          <span>Coordenadas</span>
+        </button>
+      </div>
+    `;
+    sec.querySelector("#soc-open-continentes").onclick = () => mostrarWidget("continentes");
+    sec.querySelector("#soc-open-coordenadas").onclick = () => mostrarWidget("coordenadas");
     return sec;
   }
 
   function insertar() {
-    if (document.getElementById("sociales-section")) return;
-    const all = Array.from(document.querySelectorAll("h1,h2,h3,h4,div,span,button,p,section"));
-    const juegosEl = all.find((el) => el.children.length === 0 && (el.textContent || "").trim().toUpperCase() === "JUEGOS");
-    if (!juegosEl) return;
-    const sec = construir();
-    if (!sec) return;
-    let target = juegosEl.closest("section,.sec,.block,.group") || juegosEl.parentElement;
-    if (target && /CONOCIMIENTO DEL MEDIO/i.test(target.textContent || "")) {
-      target = juegosEl.parentElement || juegosEl;
+    if (!document.getElementById("sociales-backdrop")) {
+      const modal = construirModal();
+      if (modal) document.body.appendChild(modal);
+      const b = document.getElementById("sociales-backdrop");
+      if (b) {
+        b.querySelector("#soc-tab-continentes").onclick = () => mostrarWidget("continentes");
+        b.querySelector("#soc-tab-coordenadas").onclick = () => mostrarWidget("coordenadas");
+      }
     }
-    if (target && target.parentElement) target.parentElement.insertBefore(sec, target);
+    if (document.getElementById("sociales-section")) return;
+    const sec = construirSeccion();
+    if (!sec) return;
+    const app = document.getElementById("app") || document.body;
+    // Intentar ponerlo después de "Meta de hoy" o al final de #app (nunca arriba del todo)
+    const meta = Array.from(app.querySelectorAll("*")).find((el) => /Meta de hoy/i.test(el.textContent || "") && el.children.length <= 4);
+    if (meta && meta.parentElement) {
+      meta.parentElement.insertBefore(sec, meta.nextSibling);
+    } else {
+      app.appendChild(sec);
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", insertar);
